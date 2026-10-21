@@ -1,0 +1,1 @@
+RecoveryTrack is a web application for users recovering from addictions to find support for recovery and monitor their own progress. The website is in-progress and uses a database to store user information. 
