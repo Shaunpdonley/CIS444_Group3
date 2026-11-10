@@ -1,0 +1,50 @@
+body h1 {
+    display: flex;
+    justify-content: center;
+}
+
+body {
+    background-color: navy;
+    color: white;
+}
+
+body h2 {
+    display: flex;
+    justify-content: center;
+}
+
+.date {
+    display: flex;
+    justify-content: center;
+}
+
+.trigger-form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+.search-form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+.notes {
+    display: grid;
+    margin: 20px;
+}
+
+.trigger-list {
+    margin: 0 auto 20px;
+    border-collapse: collapse;
+}
+
+.trigger-list th,
+.trigger-list td {
+    border: 1px solid white;
+    padding: 5px 10px;
+    text-align: center;
+}
