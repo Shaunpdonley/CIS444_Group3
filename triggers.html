@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Trigger Tracker | RecoveryTrack</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a href="dashboard.html" class="logo">RecoveryTrack</a>
+
+        <ul class="nav-links">
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="checkin.html">Check-In</a></li>
+            <li><a href="history.html">History</a></li>
+            <li><a href="goals.html">Goals</a></li>
+            <li><a href="triggers.html">Triggers</a></li>
+            <li><a href="progress.html">Progress</a></li>
+            <li><a href="resources.html">Resources</a></li>
+            <li><a href="index.html">Logout</a></li>
+        </ul>
+    </nav>
+
+    <main class="page-container">
+
+        <div class="page-header">
+            <h1>Trigger Tracker</h1>
+            <p id="date"></p>
+            <p>
+                Record situations that may affect your recovery progress.
+            </p>
+        </div>
+
+        <section class="content-card">
+
+            <h2>Add Trigger</h2>
+
+            <form id="triggerForm">
+
+                <div class="form-group">
+                    <label for="trigger-category">Trigger Category</label>
+
+                    <select id="trigger-category" required>
+                        <option value="">Choose a category</option>
+                        <option value="person">Person</option>
+                        <option value="place">Place</option>
+                        <option value="thing">Thing</option>
+                        <option value="event">Event</option>
+                        <option value="emotion">Emotion</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="trigger-description">Description</label>
+
+                    <input
+                        type="text"
+                        id="trigger-description"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="trigger-date">Date</label>
+
+                    <input
+                        type="date"
+                        id="trigger-date"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="trigger-craving">
+                        Craving Level
+                    </label>
+
+                    <select id="trigger-craving" required>
+                        <option value="">Choose a level</option>
+                        <option value="1">1 - Very Low</option>
+                        <option value="2">2 - Low</option>
+                        <option value="3">3 - Moderate</option>
+                        <option value="4">4 - Strong</option>
+                        <option value="5">5 - Very Strong</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="trigger-notes">Notes</label>
+
+                    <textarea
+                        id="trigger-notes"
+                        rows="5"
+                    ></textarea>
+                </div>
+
+                <button type="submit" class="btn">
+                    Add Trigger
+                </button>
+
+                <p id="triggerMessage"></p>
+
+            </form>
+
+        </section>
+
+
+        <section class="content-card">
+
+            <h2>Search Triggers</h2>
+
+            <div class="search-controls">
+
+                <input
+                    type="text"
+                    id="triggerSearch"
+                    placeholder="Search triggers..."
+                >
+
+                <select id="triggerFilter">
+                    <option value="">All Categories</option>
+                    <option value="person">Person</option>
+                    <option value="place">Place</option>
+                    <option value="thing">Thing</option>
+                    <option value="event">Event</option>
+                    <option value="emotion">Emotion</option>
+                    <option value="other">Other</option>
+                </select>
+
+                <select id="triggerSort">
+                    <option value="newest">Newest First</option>
+                    <option value="oldest">Oldest First</option>
+                </select>
+
+                <button class="btn" type="button">
+                    Search
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <section class="content-card">
+
+            <h2>Saved Triggers</h2>
+
+            <div class="table-wrapper">
+
+                <table class="data-table">
+
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Category</th>
+                            <th>Description</th>
+                            <th>Craving</th>
+                            <th>Notes</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>11/09/2026</td>
+                            <td>Stress</td>
+                            <td>School assignment deadline</td>
+                            <td>4/5</td>
+                            <td>Felt overwhelmed.</td>
+
+                            <td>
+                                <button class="small-btn">
+                                    Edit
+                                </button>
+
+                                <button class="small-btn danger-btn">
+                                    Delete
+                                </button>
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="js/script.js"></script>
+
+</body>
+</html>

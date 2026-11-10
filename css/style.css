@@ -326,3 +326,129 @@ footer {
         text-align: center;
     }
 }
+/* SHARED CONTENT PAGES */
+
+.page-container {
+    width: 90%;
+    max-width: 1100px;
+    margin: 40px auto;
+}
+
+.page-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.page-header h1 {
+    color: #5bc0eb;
+    margin-bottom: 10px;
+}
+
+.page-header p {
+    color: #c7d0df;
+    margin-top: 5px;
+}
+
+.content-card {
+    background-color: #1c2541;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 25px;
+}
+
+.content-card h2 {
+    color: #5bc0eb;
+    margin-bottom: 20px;
+}
+
+
+/* SELECTS AND TEXTAREAS */
+
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 12px;
+    border-radius: 7px;
+    border: 1px solid #3a506b;
+    background-color: #0b132b;
+    color: white;
+}
+
+
+/* SEARCH */
+
+.search-controls {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.search-controls input,
+.search-controls select {
+    padding: 11px;
+    border-radius: 7px;
+    border: 1px solid #3a506b;
+    background-color: #0b132b;
+    color: white;
+}
+
+
+/* TABLES */
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.data-table th,
+.data-table td {
+    padding: 12px;
+    border-bottom: 1px solid #3a506b;
+    text-align: left;
+}
+
+.data-table th {
+    color: #5bc0eb;
+    background-color: #0b132b;
+}
+
+.data-table tr:hover {
+    background-color: #253452;
+}
+
+
+/* SMALL BUTTONS */
+
+.small-btn {
+    padding: 7px 10px;
+    border: none;
+    border-radius: 6px;
+    background-color: #5bc0eb;
+    color: #0b132b;
+    cursor: pointer;
+    margin: 2px;
+}
+
+.danger-btn {
+    background-color: #ff7b7b;
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 700px) {
+
+    .search-controls {
+        flex-direction: column;
+    }
+
+    .search-controls input,
+    .search-controls select,
+    .search-controls button {
+        width: 100%;
+    }
+}

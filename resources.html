@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Resources | RecoveryTrack</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a href="dashboard.html" class="logo">RecoveryTrack</a>
+
+        <ul class="nav-links">
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="checkin.html">Check-In</a></li>
+            <li><a href="history.html">History</a></li>
+            <li><a href="goals.html">Goals</a></li>
+            <li><a href="triggers.html">Triggers</a></li>
+            <li><a href="progress.html">Progress</a></li>
+            <li><a href="resources.html">Resources</a></li>
+            <li><a href="index.html">Logout</a></li>
+        </ul>
+    </nav>
+
+    <main class="page-container">
+
+        <div class="page-header">
+
+            <h1>Recovery Resources</h1>
+
+            <p id="date"></p>
+
+            <p>
+                Find educational and support resources that may
+                help you during your recovery journey.
+            </p>
+
+        </div>
+
+        <section class="content-card">
+
+            <h2>Search Resources</h2>
+
+            <div class="search-controls">
+
+                <input
+                    type="text"
+                    id="resourceSearch"
+                    placeholder="Search resources..."
+                >
+
+                <select id="resourceCategory">
+
+                    <option value="">
+                        All Categories
+                    </option>
+
+                    <option value="crisis">Crisis</option>
+                    <option value="alcohol">Alcohol</option>
+                    <option value="drugs">Drugs</option>
+                    <option value="smoking">Smoking</option>
+                    <option value="gambling">Gambling</option>
+                    <option value="general">General</option>
+
+                </select>
+
+                <button class="btn" type="button">
+                    Search
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <section class="content-card">
+
+            <h2>Resource List</h2>
+
+            <div class="table-wrapper">
+
+                <table class="data-table">
+
+                    <thead>
+                        <tr>
+                            <th>Resource</th>
+                            <th>Category</th>
+                            <th>Description</th>
+                            <th>Contact</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>988 Suicide & Crisis Lifeline</td>
+
+                            <td>Crisis</td>
+
+                            <td>
+                                Free confidential crisis support.
+                            </td>
+
+                            <td>
+                                Call or text 988
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>SAMHSA National Helpline</td>
+
+                            <td>General</td>
+
+                            <td>
+                                Treatment referral and information
+                                services.
+                            </td>
+
+                            <td>
+                                1-800-662-4357
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Alcoholics Anonymous</td>
+
+                            <td>Alcohol</td>
+
+                            <td>
+                                Peer-support meetings for people
+                                working toward sobriety.
+                            </td>
+
+                            <td>
+                                aa.org
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Narcotics Anonymous</td>
+
+                            <td>Drugs</td>
+
+                            <td>
+                                Peer recovery support for drug addiction.
+                            </td>
+
+                            <td>
+                                na.org
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="js/script.js"></script>
+
+</body>
+
+</html>

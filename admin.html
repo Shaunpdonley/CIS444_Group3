@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard | RecoveryTrack</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a href="dashboard.html" class="logo">RecoveryTrack</a>
+
+        <ul class="nav-links">
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="#users">Users</a></li>
+            <li><a href="#resources">Resources</a></li>
+            <li><a href="index.html">Logout</a></li>
+        </ul>
+    </nav>
+
+    <main class="page-container">
+
+        <div class="page-header">
+            <h1>Admin Dashboard</h1>
+            <p id="date"></p>
+            <p>Manage RecoveryTrack users, resources, and site information.</p>
+        </div>
+
+        <section class="dashboard-grid">
+
+            <div class="dashboard-card">
+                <h2>Total Users</h2>
+                <p class="admin-total">24</p>
+            </div>
+
+            <div class="dashboard-card">
+                <h2>Total Check-Ins</h2>
+                <p class="admin-total">86</p>
+            </div>
+
+            <div class="dashboard-card">
+                <h2>Total Resources</h2>
+                <p class="admin-total">12</p>
+            </div>
+
+        </section>
+
+
+        <section class="content-card" id="users">
+
+            <h2>Manage Users</h2>
+
+            <div class="search-controls">
+
+                <input
+                    type="text"
+                    id="userSearch"
+                    placeholder="Search by name, username, or email"
+                >
+
+                <select id="userRole">
+                    <option value="">All Roles</option>
+                    <option value="user">User</option>
+                    <option value="admin">Admin</option>
+                </select>
+
+                <button type="button" class="btn">
+                    Search
+                </button>
+
+            </div>
+
+            <div class="table-wrapper">
+
+                <table class="data-table">
+
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Date Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>Jordan Smith</td>
+                            <td>jsmith</td>
+                            <td>jsmith@example.com</td>
+                            <td>User</td>
+                            <td>11/01/2026</td>
+
+                            <td>
+                                <button type="button" class="small-btn">
+                                    Edit
+                                </button>
+
+                                <button type="button" class="small-btn danger-btn">
+                                    Delete
+                                </button>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Taylor Brown</td>
+                            <td>tbrown</td>
+                            <td>tbrown@example.com</td>
+                            <td>User</td>
+                            <td>11/03/2026</td>
+
+                            <td>
+                                <button type="button" class="small-btn">
+                                    Edit
+                                </button>
+
+                                <button type="button" class="small-btn danger-btn">
+                                    Delete
+                                </button>
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <section class="content-card" id="resources">
+
+            <h2>Add Resource</h2>
+
+            <form id="resourceForm">
+
+                <div class="form-group">
+                    <label for="resourceTitle">Title</label>
+
+                    <input
+                        type="text"
+                        id="resourceTitle"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="resourceDescription">Description</label>
+
+                    <textarea
+                        id="resourceDescription"
+                        rows="5"
+                        required
+                    ></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="resourceCategory">Category</label>
+
+                    <select id="resourceCategory" required>
+
+                        <option value="">Choose a category</option>
+                        <option value="crisis">Crisis</option>
+                        <option value="alcohol">Alcohol</option>
+                        <option value="drugs">Drugs</option>
+                        <option value="smoking">Smoking</option>
+                        <option value="gambling">Gambling</option>
+                        <option value="general">General</option>
+
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="resourceLink">Website Link</label>
+
+                    <input
+                        type="url"
+                        id="resourceLink"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="resourcePhone">
+                        Phone Number
+                    </label>
+
+                    <input
+                        type="tel"
+                        id="resourcePhone"
+                    >
+                </div>
+
+                <button type="submit" class="btn">
+                    Add Resource
+                </button>
+
+                <p id="resourceMessage"></p>
+
+            </form>
+
+        </section>
+
+
+        <section class="content-card">
+
+            <h2>Manage Resources</h2>
+
+            <div class="search-controls">
+
+                <input
+                    type="text"
+                    id="adminResourceSearch"
+                    placeholder="Search resources..."
+                >
+
+                <select id="adminResourceCategory">
+
+                    <option value="">
+                        All Categories
+                    </option>
+
+                    <option value="crisis">Crisis</option>
+                    <option value="alcohol">Alcohol</option>
+                    <option value="drugs">Drugs</option>
+                    <option value="smoking">Smoking</option>
+                    <option value="gambling">Gambling</option>
+                    <option value="general">General</option>
+
+                </select>
+
+                <button type="button" class="btn">
+                    Search
+                </button>
+
+            </div>
+
+            <div class="table-wrapper">
+
+                <table class="data-table">
+
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Description</th>
+                            <th>Contact</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>988 Suicide & Crisis Lifeline</td>
+                            <td>Crisis</td>
+                            <td>Free confidential crisis support.</td>
+                            <td>Call or text 988</td>
+
+                            <td>
+                                <button type="button" class="small-btn">
+                                    Edit
+                                </button>
+
+                                <button type="button" class="small-btn danger-btn">
+                                    Delete
+                                </button>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>SAMHSA National Helpline</td>
+                            <td>General</td>
+                            <td>Treatment referral and information services.</td>
+                            <td>1-800-662-4357</td>
+
+                            <td>
+                                <button type="button" class="small-btn">
+                                    Edit
+                                </button>
+
+                                <button type="button" class="small-btn danger-btn">
+                                    Delete
+                                </button>
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="js/script.js"></script>
+
+</body>
+
+</html>

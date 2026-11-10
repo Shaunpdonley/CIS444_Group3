@@ -1,65 +1,87 @@
-const loginForm = document.getElementById('loginForm');
+// LOGIN FORM
+
+const loginForm = document.getElementById("loginForm");
 
 if (loginForm) {
-    loginForm.addEventListener('submit', function(event) {
+    loginForm.addEventListener("submit", function (event) {
         event.preventDefault();
-        
-        const username = document.getElementById('username').value;
-        const password = document.getElementById('password').value; 
-        const message = document.getElementById('loginMessage');
 
-        if (username === '' || password === " ") {
-            message.textContent = "Please enter your username and password.";
+        const username = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value.trim();
+        const message = document.getElementById("loginMessage");
+
+        if (username === "" || password === "") {
+            message.textContent =
+                "Please enter your username and password.";
+
+            message.className = "error-message";
             return;
         }
-        // Temporary front end logic
+
+        // Temporary front-end login logic for this phase.
         window.location.href = "dashboard.html";
     });
 }
 
-const registerForm = document.getElementById('registerForm');
+
+// REGISTER FORM
+
+const registerForm = document.getElementById("registerForm");
 
 if (registerForm) {
-    registerForm.addEventListener('submit', function(event) {
+    registerForm.addEventListener("submit", function (event) {
         event.preventDefault();
 
-      const password = document.getElementById('newPassword').value;
-      const confirmPassword = document.getElementById('confirmPassword').value;
+        const password =
+            document.getElementById("newPassword").value;
 
-      const message = document.getElementById('registerMessage');
+        const confirmPassword =
+            document.getElementById("confirmPassword").value;
 
-      if (password !== confirmPassword) {
-          message.textContent = "Passwords do not match.";
-          message.className = "error-message";
-          return;
-      }
-      message.textContent = "Account created successfully.";
-      message.className = "success-message";
+        const message =
+            document.getElementById("registerMessage");
 
-      setTimeout(function() {
-          window.location.href = "login.html";
-      }, 1000);
+        if (password !== confirmPassword) {
+            message.textContent =
+                "Passwords do not match.";
 
-     
+            message.className =
+                "error-message";
+
+            return;
+        }
+
+        message.textContent =
+            "Account created successfully.";
+
+        message.className =
+            "success-message";
+
+        setTimeout(function () {
+            window.location.href =
+                "login.html";
+        }, 1000);
     });
 }
-// DAILY CHECK-IN DATE
+
+
+// CURRENT DATE
 
 const dateOutput = document.getElementById("date");
 
 if (dateOutput) {
-
     const now = new Date();
 
-    const formattedDate = now.toLocaleDateString(
-        "en-US",
-        {
-            weekday: "long",
-            year: "numeric",
-            month: "long",
-            day: "numeric"
-        }
-    );
+    const formattedDate =
+        now.toLocaleDateString(
+            "en-US",
+            {
+                weekday: "long",
+                year: "numeric",
+                month: "long",
+                day: "numeric"
+            }
+        );
 
     dateOutput.textContent =
         "Today is " + formattedDate;
@@ -72,11 +94,9 @@ const checkinForm =
     document.getElementById("checkinForm");
 
 if (checkinForm) {
-
     checkinForm.addEventListener(
         "submit",
         function (event) {
-
             event.preventDefault();
 
             const mood =
@@ -96,7 +116,6 @@ if (checkinForm) {
                 craving === "" ||
                 behavior === ""
             ) {
-
                 message.textContent =
                     "Please complete all required fields.";
 
@@ -113,8 +132,57 @@ if (checkinForm) {
                 "success-message";
 
             // Database storage will be added
-            // in the next project phase.
+            // during the next project phase.
         }
     );
+}
 
+
+// DEFAULT TRIGGER DATE TO TODAY
+
+const triggerDate =
+    document.getElementById("trigger-date");
+
+if (triggerDate) {
+    const today = new Date();
+
+    const year =
+        today.getFullYear();
+
+    const month =
+        String(
+            today.getMonth() + 1
+        ).padStart(2, "0");
+
+    const day =
+        String(
+            today.getDate()
+        ).padStart(2, "0");
+
+    triggerDate.value =
+        `${year}-${month}-${day}`;
+}
+
+
+// ADMIN RESOURCE FORM
+
+const resourceForm =
+    document.getElementById("resourceForm");
+
+if (resourceForm) {
+    resourceForm.addEventListener(
+        "submit",
+        function (event) {
+            event.preventDefault();
+
+            const message =
+                document.getElementById("resourceMessage");
+
+            message.textContent =
+                "Resource added successfully!";
+
+            message.className =
+                "success-message";
+        }
+    );
 }
