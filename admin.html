@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <title>Admin Dashboard</title>
+        <meta charset="UTF-8">
+        <link rel="stylesheet" href="admin.css">
+    </head>
+    <body>
+        <h1>Admin Dashboard</h1>
+        <p class="date" id="date"></p>
+        <nav class="admin-nav">
+            <a href="#users">Users</a>
+            <a href="#resources">Resources</a>
+            <a href="logout.php">Logout</a>
+        </nav>
+
+        <table class="totals">
+            <thead>
+                <tr>
+                    <th>Total Users</th>
+                    <th>Total Logs</th>
+                    <th>Total Resources</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td id="total-users">--</td>
+                    <td id="total-logs">--</td>
+                    <td id="total-resources">--</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2 id="users">Manage Users</h2>
+        <form action="admin/users.php" class="search-form" method="GET">
+            <div class="search-box">
+                <label for="user-keyword">Name, username, or email: </label>
+                <input type="text" name="keyword" id="user-keyword">
+            </div>
+            <div class="search-role">
+                <label for="role">Role: </label>
+                <select name="role" id="role">
+                <option value="">All</option>
+                <option value="user">User</option>
+                <option value="admin">Admin</option>
+                </select>
+            </div>
+            <button type="submit">Search</button>
+        </form>
+        <table class="data-list">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Date Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td colspan="6">No users found.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2 id="resources">Manage Resources</h2>
+        <form action="admin/resources.php" class="resource-form" method="POST">
+            <div class="title">
+                <label for="title">Title: </label>
+                <input type="text" name="title" id="title" required>
+            </div>
+            <div class="description">
+                <label for="description">Description: </label>
+                <textarea name="description" id="description" required></textarea>
+            </div>
+            <div class="category-dropdown">
+                <label for="category">Category: </label>
+                <select name="category" id="category" required>
+                <option value="">--Please choose an option--</option>
+                <option value="crisis">Crisis</option>
+                <option value="alcohol">Alcohol</option>
+                <option value="drugs">Drugs</option>
+                <option value="smoking">Smoking</option>
+                <option value="gambling">Gambling</option>
+                <option value="general">General</option>
+                </select>
+            </div>
+            <div class="link">
+                <label for="link">Link: </label>
+                <input type="url" name="link" id="link">
+            </div>
+            <div class="phone">
+                <label for="phone">Phone (if applicable): </label>
+                <input type="tel" name="phone" id="phone">
+            </div>
+            <button type="submit">Add Resource</button>
+        </form>
+
+        <form action="admin/resources.php" class="search-form" method="GET">
+            <div class="search-box">
+                <label for="resource-keyword">Keyword: </label>
+                <input type="text" name="keyword" id="resource-keyword">
+            </div>
+            <div class="search-category">
+                <label for="search-category">Category: </label>
+                <select name="search-category" id="search-category">
+                <option value="">All</option>
+                <option value="crisis">Crisis</option>
+                <option value="alcohol">Alcohol</option>
+                <option value="drugs">Drugs</option>
+                <option value="smoking">Smoking</option>
+                <option value="gambling">Gambling</option>
+                <option value="general">General</option>
+                </select>
+            </div>
+            <button type="submit">Search</button>
+        </form>
+        <table class="data-list">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Description</th>
+                    <th>Link / Phone</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td colspan="5">No resources found.</td>
+                </tr>
+            </tbody>
+        </table>
+        <script src="admin.js"></script>
+    </body>
+</html>

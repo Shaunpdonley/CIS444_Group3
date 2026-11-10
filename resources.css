@@ -1,0 +1,53 @@
+body h1 {
+    display: flex;
+    justify-content: center;
+}
+
+body {
+    background-color: navy;
+    color: white;
+}
+
+body h2 {
+    display: flex;
+    justify-content: center;
+}
+
+.date {
+    display: flex;
+    justify-content: center;
+}
+
+.intro {
+    display: flex;
+    justify-content: center;
+    text-align: center;
+}
+
+.search-form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+.resource-list {
+    margin: 0 auto 20px;
+    max-width: 900px;
+    border-collapse: collapse;
+}
+
+.resource-list th,
+.resource-list td {
+    border: 1px solid white;
+    padding: 5px 10px;
+    text-align: center;
+}
+
+.resource-list td:last-child {
+    white-space: nowrap;
+}
+
+.resource-list a {
+    color: lightskyblue;
+}
