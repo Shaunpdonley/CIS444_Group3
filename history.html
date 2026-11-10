@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>Recovery History</title>
+        <link rel="stylesheet" href="history.css">
+    </head>
+    <body>
+        <h1>Your Recovery History</h1>
+        <h2>Search for, update, and delete your check-ins. Leave all fields blank to list all check-ins</h2>
+        <form action="history.php" class="search-form">
+            <div class="mood-search">
+                <label for="mood">Search by mood rating: </label>
+                <select name="mood" id="mood">
+                <option value="">--Please choose an option--</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                </select>
+            </div>
+            <div class="craving-search">
+                <label for="craving">Search by craving rating </label>
+                <select name="craving" id="craving">
+                <option value="">--Please choose an option--</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                </select>
+            </div>
+            <div class="trigger-search">
+                <p>Search by trigger: </p>
+                <div class="person-box">
+                <label for="person">Person</label>
+                <input type="checkbox" id="person" name="person" value="person">
+                </div>
+                <div class="place-box">
+                <label for="place">Place</label>
+                <input type="checkbox" id="place" name="place" value="person">
+                </div>
+                <div class="thing-box">
+                <label for="thing">Thing</label>
+                <input type="checkbox" id="thing" name="thing" value="thing">
+                </div>
+                <div class="event-box">
+                <label for="event">Event</label>
+                <input type="checkbox" id="event" name="event" value="event">
+                </div>
+            </div>
+            <div class="notes-search">
+                <label for="notes">Searh by included notes: </label>
+                <textarea name="notes" id="notes"></textarea>
+            </div>
+            <div class="earliest-date">
+                <label for="earliest-date">Earliest Date: </label>
+                <input type="date" id="earliest-date" name="earliest-date">
+            </div>
+            <div class="latest-date">
+                <label for="latest-date">Latest Date: </label>
+                <input type="date" id="latest-date" name="latest-date">
+            </div>
+            <button type="submit">Search</button>
+        </form>
+    </body>
+</html>

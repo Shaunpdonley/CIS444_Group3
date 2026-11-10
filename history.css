@@ -1,0 +1,60 @@
+body h1 {
+    display: flex;
+    justify-content: center;
+}
+
+body {
+    background-color: navy;
+    color: white;
+}
+
+body h2 {
+    display: flex;
+    justify-content: center;
+}
+
+.search-form {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+}
+
+.person-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+
+.place-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+
+.thing-box{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+
+.event-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+
+.notes-search {
+    display: grid;
+    margin: 20px;
+}
+
+.earliest-date label {
+    display: inline-block;
+    text-align: right;
+    width: 100px;
+}
+
+.latest-date label {
+    display: inline-block;
+    text-align: right;
+    width: 100px;
+}
+
