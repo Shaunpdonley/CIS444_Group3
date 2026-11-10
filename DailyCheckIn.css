@@ -49,3 +49,8 @@ body h2 {
     display: grid;
     margin: 20px;
 }
+
+.notes textarea {
+    resize: none;
+    height: 200px;
+}

@@ -58,3 +58,7 @@ body h2 {
     width: 100px;
 }
 
+.notes-search textarea {
+    min-height: 200px;
+    resize: none;
+}
