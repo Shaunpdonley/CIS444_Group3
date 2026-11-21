@@ -475,3 +475,126 @@ footer {
         width: 100%;
     }
 }
+/* RECOVERY HISTORY */
+
+.history-page {
+    max-width: 1050px;
+}
+
+.history-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
+    margin-bottom: 24px;
+}
+
+.history-page .form-group {
+    margin-bottom: 20px;
+}
+
+.history-page .form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+
+/* NORMAL FORM CONTROLS */
+
+.history-page input[type="text"],
+.history-page input[type="date"],
+.history-page select {
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 13px;
+    border-radius: 7px;
+    border: 1px solid #3a506b;
+    background-color: #0b132b;
+    color: #f5f7fa;
+}
+
+
+/* TRIGGER FILTER BOX */
+
+.history-page .trigger-section {
+    border: 1px solid #3a506b;
+    border-radius: 10px;
+    padding: 22px;
+    margin: 28px 0;
+}
+
+.history-page .trigger-section legend {
+    color: #5bc0eb;
+    font-weight: bold;
+    font-size: 18px;
+    padding: 0 10px;
+}
+
+.history-page .trigger-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+}
+
+.history-page .trigger-options label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    background-color: #0b132b;
+    padding: 12px 14px;
+
+    border-radius: 8px;
+    cursor: pointer;
+
+    font-size: 15px;
+}
+
+
+/* IMPORTANT: RESET CHECKBOX SIZE */
+
+.history-page .trigger-options input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    min-height: unset;
+    margin: 0;
+    padding: 0;
+}
+
+
+/* SEARCH / SORT BUTTON AREA */
+
+.history-page .search-controls {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    margin-top: 22px;
+}
+
+.history-page .search-controls select {
+    max-width: 250px;
+}
+
+
+/* MOBILE */
+
+@media (max-width: 700px) {
+
+    .history-filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .history-page .trigger-options {
+        grid-template-columns: 1fr;
+    }
+
+    .history-page .search-controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .history-page .search-controls select {
+        max-width: none;
+    }
+}

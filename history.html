@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Recovery History | RecoveryTrack</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a href="dashboard.html" class="logo">RecoveryTrack</a>
+
+        <ul class="nav-links">
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="checkin.html">Check-In</a></li>
+            <li><a href="history.html">History</a></li>
+            <li><a href="goals.html">Goals</a></li>
+            <li><a href="triggers.html">Triggers</a></li>
+            <li><a href="progress.html">Progress</a></li>
+            <li><a href="resources.html">Resources</a></li>
+            <li><a href="index.html">Logout</a></li>
+        </ul>
+    </nav>
+
+
+    <main class="page-container history-page">
+
+        <div class="page-header">
+            <h1>Recovery History</h1>
+
+            <p>
+                Search, review, update, and delete your previous check-ins.
+            </p>
+        </div>
+
+
+        <!-- SEARCH / FILTER SECTION -->
+
+        <section class="content-card">
+
+            <h2>Search Check-Ins</h2>
+
+            <form id="historySearchForm">
+
+                <div class="history-filter-grid">
+
+                    <div class="form-group">
+                        <label for="historyMood">
+                            Mood Rating
+                        </label>
+
+                        <select
+                            id="historyMood"
+                            name="mood"
+                        >
+                            <option value="">All Mood Ratings</option>
+                            <option value="1">1 - Very Poor</option>
+                            <option value="2">2 - Poor</option>
+                            <option value="3">3 - Okay</option>
+                            <option value="4">4 - Good</option>
+                            <option value="5">5 - Very Good</option>
+                        </select>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label for="historyCraving">
+                            Craving Rating
+                        </label>
+
+                        <select
+                            id="historyCraving"
+                            name="craving"
+                        >
+                            <option value="">All Craving Ratings</option>
+                            <option value="1">1 - Very Low</option>
+                            <option value="2">2 - Low</option>
+                            <option value="3">3 - Moderate</option>
+                            <option value="4">4 - Strong</option>
+                            <option value="5">5 - Very Strong</option>
+                        </select>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label for="earliestDate">
+                            Earliest Date
+                        </label>
+
+                        <input
+                            type="date"
+                            id="earliestDate"
+                            name="earliest-date"
+                        >
+                    </div>
+
+
+                    <div class="form-group">
+                        <label for="latestDate">
+                            Latest Date
+                        </label>
+
+                        <input
+                            type="date"
+                            id="latestDate"
+                            name="latest-date"
+                        >
+                    </div>
+
+                </div>
+
+
+                <!-- TRIGGER FILTERS -->
+
+                <fieldset class="trigger-section">
+
+                    <legend>
+                        Filter by Trigger
+                    </legend>
+
+                    <div class="trigger-options">
+
+                        <label>
+                            <input
+                                type="checkbox"
+                                name="trigger"
+                                value="person"
+                            >
+                            Person
+                        </label>
+
+                        <label>
+                            <input
+                                type="checkbox"
+                                name="trigger"
+                                value="place"
+                            >
+                            Place
+                        </label>
+
+                        <label>
+                            <input
+                                type="checkbox"
+                                name="trigger"
+                                value="thing"
+                            >
+                            Thing
+                        </label>
+
+                        <label>
+                            <input
+                                type="checkbox"
+                                name="trigger"
+                                value="event"
+                            >
+                            Event
+                        </label>
+
+                        <label>
+                            <input
+                                type="checkbox"
+                                name="trigger"
+                                value="stress"
+                            >
+                            Stress
+                        </label>
+
+                        <label>
+                            <input
+                                type="checkbox"
+                                name="trigger"
+                                value="boredom"
+                            >
+                            Boredom
+                        </label>
+
+                    </div>
+
+                </fieldset>
+
+
+                <!-- NOTES SEARCH -->
+
+                <div class="form-group">
+
+                    <label for="historyNotes">
+                        Search Notes
+                    </label>
+
+                    <input
+                        type="text"
+                        id="historyNotes"
+                        name="notes"
+                        placeholder="Search by words in your notes..."
+                    >
+
+                </div>
+
+
+                <!-- SORT / BUTTONS -->
+
+                <div class="search-controls">
+
+                    <select
+                        id="historySort"
+                        name="sort"
+                    >
+                        <option value="newest">
+                            Newest First
+                        </option>
+
+                        <option value="oldest">
+                            Oldest First
+                        </option>
+
+                        <option value="mood-high">
+                            Highest Mood First
+                        </option>
+
+                        <option value="craving-high">
+                            Highest Craving First
+                        </option>
+                    </select>
+
+
+                    <button
+                        type="submit"
+                        class="btn"
+                    >
+                        Search
+                    </button>
+
+
+                    <button
+                        type="button"
+                        class="secondary-btn"
+                        id="clearHistorySearch"
+                    >
+                        Clear
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+
+        <!-- PREVIOUS CHECK-INS -->
+
+        <section class="content-card">
+
+            <h2>Previous Check-Ins</h2>
+
+            <div class="table-wrapper">
+
+                <table class="data-table">
+
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Mood</th>
+                            <th>Craving</th>
+                            <th>Behavior</th>
+                            <th>Triggers</th>
+                            <th>Notes</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+
+                    <tbody>
+
+                        <tr>
+                            <td>11/09/2026</td>
+                            <td>4 / 5</td>
+                            <td>2 / 5</td>
+                            <td>No</td>
+                            <td>Stress</td>
+
+                            <td>
+                                Felt better after taking a break.
+                            </td>
+
+                            <td>
+                                <button
+                                    type="button"
+                                    class="small-btn"
+                                >
+                                    Edit
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="small-btn danger-btn"
+                                >
+                                    Delete
+                                </button>
+                            </td>
+                        </tr>
+
+
+                        <tr>
+                            <td>11/08/2026</td>
+                            <td>3 / 5</td>
+                            <td>4 / 5</td>
+                            <td>Yes</td>
+                            <td>Person, Stress</td>
+
+                            <td>
+                                Difficult day but completed the check-in.
+                            </td>
+
+                            <td>
+                                <button
+                                    type="button"
+                                    class="small-btn"
+                                >
+                                    Edit
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="small-btn danger-btn"
+                                >
+                                    Delete
+                                </button>
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <script src="js/script.js"></script>
+
+</body>
+
+</html>
