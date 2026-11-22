@@ -35,12 +35,7 @@ if (registerForm) {
       }
       message.textContent = "Account created successfully.";
       message.className = "success-message";
-
-      setTimeout(function() {
-          window.location.href = "login.html";
-      }, 1000);
-
-     
+      registerForm.submit(); 
     });
 }
 // DAILY CHECK-IN DATE
