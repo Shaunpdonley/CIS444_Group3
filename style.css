@@ -11,7 +11,7 @@ body {
     min-height: 100vh;
 }
 
-/* NAVBAR */
+
 
 .navbar {
     background-color: #1c2541;
@@ -43,7 +43,7 @@ body {
     color: #5bc0eb;
 }
 
-/* HERO SECTION */
+
 
 .hero {
     min-height: 75vh;
@@ -74,7 +74,7 @@ body {
     margin-bottom: 30px;
 }
 
-/* BUTTONS */
+
 
 .btn {
     display: inline-block;
@@ -92,7 +92,7 @@ body {
     opacity: 0.85;
 }
 
-/* FOOTER */
+
 
 footer {
     text-align: center;
@@ -100,7 +100,7 @@ footer {
     color: #8f9bad;
 }
 
-/* FORMS */
+
 
 .form-container {
     width: 90%;
@@ -146,7 +146,7 @@ footer {
     margin-bottom: 15px;
 }
 
-/*DashBoard */
+
 
 .dashboard-container {
     width: 85%;
@@ -181,9 +181,9 @@ footer {
     line-height: 1.5;
 }
 
-/* Error page */
 
-/* 404 ERROR PAGE */
+
+
 
 .error-page {
     min-height: 75vh;
@@ -212,7 +212,7 @@ footer {
     max-width: 500px;
     line-height: 1.6;
 }
-/* DAILY CHECK-IN */
+
 
 .checkin-container {
     width: 90%;

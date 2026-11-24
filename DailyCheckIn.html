@@ -1,62 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <title>Daily Check-In</title>
-        <meta charset="UTF-8">
-        <link rel="stylesheet" href="DailyCheckIn.css">
-    </head>
-    <body>
-        <h1>Daily Check-In</h1>
-        <p class="date" id="date"></p>
-        <form action="DailyCheckIn.php" class="checkin-form" method="POST">
-            <div class="mood-dropdown">
-                <label for="mood">What is your current mood on a scale of 1 (worst) to 5 (best)? </label>
-                <select name="mood" id="mood">
-                <option value="">--Please choose an option--</option>
-                <option value="1">1</option>
-                <option value="2">2</option>
-                <option value="3">3</option>
-                <option value="4">4</option>
-                <option value="5">5</option>
-                </select>
-            </div>
-            <div class="craving-dropdown">
-                <label for="craving">How strong are your current cravings on a scale from 1 to 5? </label>
-                <select name="craving" id="craving">
-                <option value="">--Please choose an option--</option>
-                <option value="1">1</option>
-                <option value="2">2</option>
-                <option value="3">3</option>
-                <option value="4">4</option>
-                <option value="5">5</option>
-                </select>
-            </div>
-            <p>Which of the following triggered a craving or relapse today (Select all that apply)</p>
-            <div class="trigger-checkboxes">
-                <div class="person-box">
-                <label for="person">Person</label>
-                <input type="checkbox" id="person" name="person" value="person">
-                </div>
-                <div class="place-box">
-                <label for="place">Place</label>
-                <input type="checkbox" id="place" name="place" value="person">
-                </div>
-                <div class="thing-box">
-                <label for="thing">Thing</label>
-                <input type="checkbox" id="thing" name="thing" value="thing">
-                </div>
-                <div class="event-box">
-                <label for="event">Event</label>
-                <input type="checkbox" id="event" name="event" value="event">
-                </div>
-                <div class="notes">
-                    <label for="notes">Notes: </label>
-                    <textarea name="notes" id="notes"></textarea>
-                </div>
-            </div>
-            <input type="hidden" id="date-submission" name="date-submission">
-            <button type="submit">Submit</button>
-        </form>
-        <script src="DailyCheckIn.js"></script>
-    </body>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RecoveryTrack</title>
+<script>window.location.replace("checkin.php" + window.location.search + window.location.hash);</script>
+</head>
+<body>
+<p><a href="checkin.php">Continue to checkin</a></p>
+</body>
 </html>

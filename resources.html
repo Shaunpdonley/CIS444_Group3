@@ -1,85 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <title>Resources</title>
-        <meta charset="UTF-8">
-        <link rel="stylesheet" href="resources.css">
-    </head>
-    <body>
-        <h1>Resources</h1>
-        <p class="date" id="date"></p>
-        <p class="intro">Educational and support resources for recovery. If you are in crisis, call or text 988.</p>
-
-        <h2>Search Resources</h2>
-        <form action="resources.php" class="search-form" method="GET">
-            <div class="search-box">
-                <label for="keyword">Keyword: </label>
-                <input type="text" name="keyword" id="keyword">
-            </div>
-            <div class="search-category">
-                <label for="category">Category: </label>
-                <select name="category" id="category">
-                <option value="">All</option>
-                <option value="crisis">Crisis</option>
-                <option value="alcohol">Alcohol</option>
-                <option value="drugs">Drugs</option>
-                <option value="smoking">Smoking</option>
-                <option value="gambling">Gambling</option>
-                <option value="general">General</option>
-                </select>
-            </div>
-            <button type="submit">Search</button>
-        </form>
-
-        <h2>Resource List</h2>
-        <table class="resource-list">
-            <thead>
-                <tr>
-                    <th>Title</th>
-                    <th>Category</th>
-                    <th>Description</th>
-                    <th>Link / Phone</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>988 Suicide &amp; Crisis Lifeline</td>
-                    <td>Crisis</td>
-                    <td>Free, confidential support 24/7 for anyone in emotional distress or crisis.</td>
-                    <td><a href="https://988lifeline.org" target="_blank">988lifeline.org</a><br>Call or text 988</td>
-                </tr>
-                <tr>
-                    <td>SAMHSA National Helpline</td>
-                    <td>General</td>
-                    <td>Free, confidential treatment referral and information line, 24/7.</td>
-                    <td><a href="https://www.samhsa.gov/find-help/national-helpline" target="_blank">samhsa.gov</a><br>1-800-662-4357</td>
-                </tr>
-                <tr>
-                    <td>Alcoholics Anonymous</td>
-                    <td>Alcohol</td>
-                    <td>Peer support meetings for people who want to stop drinking.</td>
-                    <td><a href="https://www.aa.org" target="_blank">aa.org</a></td>
-                </tr>
-                <tr>
-                    <td>Narcotics Anonymous</td>
-                    <td>Drugs</td>
-                    <td>Peer support meetings for people recovering from drug addiction.</td>
-                    <td><a href="https://na.org" target="_blank">na.org</a></td>
-                </tr>
-                <tr>
-                    <td>Smokefree.gov</td>
-                    <td>Smoking</td>
-                    <td>Tools, apps, and coaching to help you quit smoking or vaping.</td>
-                    <td><a href="https://smokefree.gov" target="_blank">smokefree.gov</a><br>1-800-QUIT-NOW</td>
-                </tr>
-                <tr>
-                    <td>National Problem Gambling Helpline</td>
-                    <td>Gambling</td>
-                    <td>Confidential 24/7 help for gambling problems.</td>
-                    <td><a href="https://www.ncpgambling.org" target="_blank">ncpgambling.org</a><br>1-800-GAMBLER</td>
-                </tr>
-            </tbody>
-        </table>
-        <script src="resources.js"></script>
-    </body>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RecoveryTrack</title>
+<script>window.location.replace("resources.php" + window.location.search + window.location.hash);</script>
+</head>
+<body>
+<p><a href="resources.php">Continue to resources</a></p>
+</body>
 </html>

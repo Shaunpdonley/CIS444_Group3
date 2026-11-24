@@ -50,7 +50,7 @@ h3 { font-size: 1.1rem; }
 .error-message { color: #ff9f9f; margin-bottom: 12px; }
 .error-message:empty { display: none; }
 
-/* The form and the saved goals sit next to each other. */
+
 .page-layout { display: grid; grid-template-columns: minmax(280px, 350px) minmax(0, 1fr); gap: 28px; align-items: start; }
 .panel { background-color: #1c2541; border: 1px solid #33415e; border-radius: 12px; }
 .form-panel { padding: 26px; }
@@ -118,7 +118,7 @@ h3 { font-size: 1.1rem; }
 .goal-amount { overflow-wrap: anywhere; }
 .goal-percent { color: #8bd6f7; }
 
-/* The browser draws the progress bars without a chart package. */
+
 progress { display: block; width: 100%; height: 10px; border: 0; border-radius: 20px; overflow: hidden; background-color: #0b132b; accent-color: #5bc0eb; color-scheme: dark; }
 .card-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin: 12px 0 20px; font-size: 0.8rem; }
 .sample-label { color: #bac9df; }
@@ -149,7 +149,7 @@ footer { text-align: center; padding: 25px; color: #a6b3c7; font-size: 0.85rem; 
     .summary-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
-/* Stack the form above the list on smaller screens. */
+
 @media (max-width: 760px) {
     .page-container { width: 92%; margin-top: 28px; }
     .page-layout { grid-template-columns: minmax(0, 1fr); }

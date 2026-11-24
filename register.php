@@ -1,30 +1,36 @@
 <?php
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $firstName = $_POST['firstName'] ?? '';
-    $lastName  = $_POST['lastName'] ?? '';
-    $email     = $_POST['email'] ?? '';
-    $username  = $_POST['newUsername'] ?? '';
-    $password  = $_POST['newPassword'] ?? '';
-    $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
-} else {
-    exit("Error: php method mismatch");
+require __DIR__ . '/includes/common.php';
+$message = '';
+if (posted()) {
+    csrf();
+    try {
+        $firstName = text($_POST, 'firstName', 100);
+        $lastName = text($_POST, 'lastName', 100);
+        $email = text($_POST, 'email', 255);
+        $username = text($_POST, 'newUsername', 100);
+        $password = $_POST['newPassword'] ?? '';
+        $confirmPassword = $_POST['confirmPassword'] ?? '';
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) throw new InvalidArgumentException('Please enter a valid email address.');
+        if (!preg_match('/^[A-Za-z0-9_.-]{3,100}$/', $username)) throw new InvalidArgumentException('Use 3 to 100 letters, numbers, dots, underscores, or hyphens for the username.');
+        if (!is_string($password) || strpos($password, "\0") !== false || !preg_match('//u', $password)) throw new InvalidArgumentException('Please enter a valid password.');
+        if (preg_match_all('/./us', $password) < 8) throw new InvalidArgumentException('Use at least 8 characters for your password.');
+        if (strlen($password) > 72) throw new InvalidArgumentException('That password is too long. Please try a shorter one.');
+        if (!is_string($confirmPassword) || $password !== $confirmPassword) throw new InvalidArgumentException('Passwords do not match.');
+        if (one('SELECT user_id FROM users WHERE username = ? OR email = ?', [$username, $email])) throw new InvalidArgumentException('That username or email is already in use.');
+        $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+        try { sql('INSERT INTO users (first_name, last_name, email, username, password) VALUES (?, ?, ?, ?, ?)', [$firstName, $lastName, $email, $username, $hashedPassword]); }
+        catch (mysqli_sql_exception $error) { if ($error->getCode() === 1062) throw new InvalidArgumentException('That username or email is already in use.'); throw $error; }
+        flash('Account created. You can now log in.');
+        redirect('login.php');
+    } catch (InvalidArgumentException $error) { $message = $error->getMessage(); http_response_code(422); }
 }
-
-$dbname = "Group3";
-$dbpass = "vmoy1dm3";
-$host = "localhost";
-$dbuser = "Group3";
-$conn = mysqli_connect($host, $dbuser, $dbpass, $dbname);
-
-if (!$conn) {
-    exit("Connection failed: ");
+head('Create Account'); error_message($message);
+echo '<form id="registerForm" action="register.php" method="POST" class="database-panel">' . token();
+foreach (['firstName' => 'First Name', 'lastName' => 'Last Name', 'email' => 'Email', 'newUsername' => 'Username'] as $id => $label) {
+    $value = is_string($_POST[$id] ?? '') ? ($_POST[$id] ?? '') : '';
+    input($id, $label, $value, $id === 'email' ? 'email' : 'text', 'required maxlength="' . ($id === 'email' ? '255' : '100') . '"');
 }
-
-mysqli_set_charset($conn, "utf8mb4");
-
-$stmt = $conn->prepare("INSERT INTO users (first_name, last_name, email, username, password) VALUES (?, ?, ?, ?, ?)");
-$stmt->bind_param("sssss", $firstName, $lastName, $email, $username, $hashedPassword);
-$stmt->execute();
-echo "<p> Account Creation Successful.</p>";
-echo "<a href='login.html'> Go to login page</a>";
-
+input('newPassword', 'Password', '', 'password', 'required minlength="8" maxlength="72" autocomplete="new-password"');
+input('confirmPassword', 'Confirm Password', '', 'password', 'required minlength="8" maxlength="72" autocomplete="new-password"');
+echo '<p id="registerMessage" class="error-message" role="alert"></p><p>Use at least 8 characters for your password.</p><button class="btn" type="submit">Create Account</button></form>';
+foot();

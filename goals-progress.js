@@ -1,9 +1,10 @@
+(async function () {
 "use strict";
 
-const storageKey = "recoveryTrackGoalsProgress";
+let csrfToken = "";
+let busy = false;
 const categories = ["Wellness", "Support", "Healthy habits", "Personal"];
-let canSave = true;
-let data = loadData();
+let data = { version: 1, goals: [], entries: [] };
 
 function today() {
     const date = new Date();
@@ -34,8 +35,6 @@ function validDate(value) {
 function validText(value, limit, required) {
     return typeof value === "string" && value.length <= limit && (!required || value.trim().length > 0);
 }
-
-// Check saved data so a broken record does not stop the whole page.
 function validData(saved) {
     if (!saved || saved.version !== 1 || !Array.isArray(saved.goals) || !Array.isArray(saved.entries)) return false;
     const goalIds = new Set();
@@ -65,36 +64,45 @@ function storageNotice(text) {
     message.hidden = false;
 }
 
-function loadData() {
-    try {
-        const saved = localStorage.getItem(storageKey);
-        if (saved !== null) {
-            const parsed = JSON.parse(saved);
-            if (!validData(parsed)) throw new Error("Invalid saved data");
-            return parsed;
-        }
-    } catch (error) {
-        canSave = false;
-        storageNotice("Saved browser data could not be loaded. Changes on this page will last only for this visit, and existing stored data will not be replaced.");
-    }
-    return { version: 1, goals: [], entries: [] };
+async function loadData() {
+    const response = await fetch("goals-data.php", { credentials: "same-origin", cache: "no-store" });
+    if (response.status === 401) window.location.href = "login.php";
+    const result = await response.json();
+    if (!response.ok || !validData(result.data)) throw new Error(result.error || "Goals could not be loaded. Reload the page to try again.");
+    data = result.data;
+    csrfToken = result.csrf_token;
 }
 
-// PHP and the database can replace these storage steps later.
-function saveData() {
-    if (!canSave) return false;
+async function saveData(action, values = {}) {
+    if (busy) return false;
+    busy = true;
+    const controls = Array.from(document.querySelectorAll("button, input, select, textarea")).map(element => [element, element.disabled]);
+    controls.forEach(([element]) => element.disabled = true);
     try {
-        localStorage.setItem(storageKey, JSON.stringify(data));
+        const response = await fetch("goals-data.php", {
+            method: "POST", credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ...values, action, csrf_token: csrfToken })
+        });
+        if (response.status === 401) window.location.href = "login.php";
+        let result;
+        try { result = await response.json(); } catch (error) { throw new Error("The request failed. Reload the page before trying again."); }
+        if (!response.ok || !validData(result.data)) throw new Error(result.error || "Changes could not be saved.");
+        data = result.data;
+        csrfToken = result.csrf_token;
+        document.getElementById("storageMessage").hidden = true;
         return true;
     } catch (error) {
-        canSave = false;
-        storageNotice("Browser storage is unavailable or full. New changes on this page will last only for this visit.");
+        storageNotice(error.message);
         return false;
+    } finally {
+        controls.forEach(([element, disabled]) => element.disabled = disabled);
+        busy = false;
     }
 }
 
-function announce(text, saved) {
-    document.getElementById("pageMessage").textContent = text + (saved ? "" : " Changes are kept only for this visit.");
+function announce(text) {
+    document.getElementById("pageMessage").textContent = text;
 }
 
 function goalTotals(goal) {
@@ -115,7 +123,6 @@ function makeGoalCard(goal) {
     const card = document.getElementById("goalCardTemplate").content.firstElementChild.cloneNode(true);
     const totals = goalTotals(goal);
     card.querySelector(".category-label").textContent = goal.category;
-    // textContent keeps anything typed by a user as plain text.
     card.querySelector(".goal-title").textContent = goal.title;
     const notes = card.querySelector(".goal-notes");
     if (notes) {
@@ -209,18 +216,17 @@ function editGoal(id) {
     document.getElementById("goalTitle").focus();
 }
 
-function deleteGoal(id) {
+async function deleteGoal(id) {
     const goal = data.goals.find(item => item.id === id);
     if (!goal || !confirm('Delete "' + goal.title + '" and all its progress updates?')) return;
-    data.goals = data.goals.filter(item => item.id !== id);
-    data.entries = data.entries.filter(entry => entry.goalId !== id);
-    const saved = saveData();
+    const saved = await saveData("delete_goal", { id });
+    if (!saved) return;
     if (document.getElementById("goalId").value === id) resetGoalForm();
     renderGoals();
     announce("Goal and its progress updates deleted.", saved);
 }
 
-function submitGoal(event) {
+async function submitGoal(event) {
     event.preventDefault();
     const id = document.getElementById("goalId").value;
     const title = document.getElementById("goalTitle").value.trim();
@@ -240,31 +246,17 @@ function submitGoal(event) {
         message.textContent = "This goal no longer exists. Cancel the edit to add a new goal.";
         return;
     }
-    if (existing) Object.assign(existing, { title, category, target, unit, dueDate, notes });
-    else data.goals.push({ id: newId(), title, category, target, unit, dueDate, notes, createdAt: Date.now(), sample: false });
-    const saved = saveData();
+    const saved = await saveData("save_goal", { id, title, category, target, unit, dueDate, notes });
+    if (!saved) return;
     resetGoalForm();
     renderGoals();
     announce(existing ? "Goal updated." : "Goal added. Open Progress to record your first update.", saved);
 }
 
-function loadSamples() {
-    if (data.goals.length) return;
-    const examples = [
-        { title: "Go for a walk", category: "Wellness", target: 5, unit: "walks", notes: "Take a short walk after class.", amount: 2 },
-        { title: "Attend support meetings", category: "Support", target: 3, unit: "meetings", notes: "Make time to connect with others.", amount: 1 },
-        { title: "Write in my journal", category: "Healthy habits", target: 3, unit: "entries", notes: "Write down one thing that went well.", amount: 3 }
-    ];
-    examples.forEach(example => {
-        const id = newId();
-        data.goals.push({ id, title: example.title, category: example.category, target: example.target,
-            unit: example.unit, dueDate: today(), notes: example.notes, createdAt: Date.now(), sample: true });
-        data.entries.push({ id: newId(), goalId: id, amount: example.amount, date: today(),
-            notes: "Sample update for the class project demo.", createdAt: Date.now() });
-    });
-    const saved = saveData();
+async function loadSamples() {
+    if (data.goals.length || !await saveData("samples")) return;
     renderGoals();
-    announce("Three sample goals added. You can edit or delete them like any other goal.", saved);
+    announce("Three labeled sample goals added to your account.");
 }
 
 function fillGoalSelect(select, firstLabel, firstValue) {
@@ -365,16 +357,16 @@ function editEntry(id) {
     document.getElementById("entryAmount").focus();
 }
 
-function deleteEntry(id) {
+async function deleteEntry(id) {
     if (!confirm("Delete this progress update? The goal total will be recalculated.")) return;
-    data.entries = data.entries.filter(entry => entry.id !== id);
-    const saved = saveData();
+    const saved = await saveData("delete_entry", { id });
+    if (!saved) return;
     if (document.getElementById("entryId").value === id) resetEntryForm();
     renderProgress();
     announce("Progress update deleted. Goal totals updated.", saved);
 }
 
-function submitEntry(event) {
+async function submitEntry(event) {
     event.preventDefault();
     const id = document.getElementById("entryId").value;
     const goalId = document.getElementById("entryGoal").value;
@@ -392,17 +384,24 @@ function submitEntry(event) {
         message.textContent = "This update no longer exists. Cancel the edit to add a new update.";
         return;
     }
-    if (existing) Object.assign(existing, { amount, date, notes });
-    else data.entries.push({ id: newId(), goalId, amount, date, notes, createdAt: Date.now() });
-    const saved = saveData();
+    const saved = await saveData("save_entry", { id, goalId, amount, date, notes });
+    if (!saved) return;
     resetEntryForm();
     renderProgress();
     document.getElementById("entryGoal").value = goalId;
     updateUnitHelp();
     announce(existing ? "Progress update changed. Goal totals updated." : "Progress saved. Keep taking it one step at a time.", saved);
 }
+const initialControls = Array.from(document.querySelectorAll("button, input, select, textarea")).map(element => [element, element.disabled]);
+initialControls.forEach(([element]) => element.disabled = true);
+try {
+    await loadData();
+    initialControls.forEach(([element, disabled]) => element.disabled = disabled);
+} catch (error) {
+    storageNotice(error.message);
+    return;
+}
 
-// Only run the setup needed by the page that is open.
 if (document.getElementById("goalForm")) {
     document.getElementById("goalForm").addEventListener("submit", submitGoal);
     document.getElementById("cancelGoalEdit").addEventListener("click", resetGoalForm);
@@ -430,14 +429,4 @@ if (document.getElementById("entryForm")) {
     }
 }
 
-// Refresh totals if a goal is changed in another tab.
-window.addEventListener("storage", event => {
-    if ((event.key === storageKey || event.key === null) && canSave) {
-        data = loadData();
-        if (document.getElementById("goalForm")) renderGoals();
-        if (document.getElementById("entryForm")) {
-            if (!data.entries.some(entry => entry.id === document.getElementById("entryId").value)) resetEntryForm();
-            renderProgress();
-        }
-    }
-});
+})();
