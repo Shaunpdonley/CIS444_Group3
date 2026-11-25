@@ -18,7 +18,7 @@ if (posted()) {
         if (!is_string($confirmPassword) || $password !== $confirmPassword) throw new InvalidArgumentException('Passwords do not match.');
         if (one('SELECT user_id FROM users WHERE username = ? OR email = ?', [$username, $email])) throw new InvalidArgumentException('That username or email is already in use.');
         $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
-        try { sql('INSERT INTO users (first_name, last_name, email, username, password) VALUES (?, ?, ?, ?, ?)', [$firstName, $lastName, $email, $username, $hashedPassword]); }
+        try { sql('INSERT INTO users (first_name, last_name, email, username, password_hash) VALUES (?, ?, ?, ?, ?)', [$firstName, $lastName, $email, $username, $hashedPassword]); }
         catch (mysqli_sql_exception $error) { if ($error->getCode() === 1062) throw new InvalidArgumentException('That username or email is already in use.'); throw $error; }
         flash('Account created. You can now log in.');
         redirect('login.php');

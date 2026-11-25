@@ -8,9 +8,9 @@ if (posted()) {
         $username = text($_POST, 'username', 100);
         $password = $_POST['password'] ?? '';
         if (!is_string($password) || $password === '' || strlen($password) > 4096) throw new InvalidArgumentException('Please enter your password.');
-        $matches = rows('SELECT user_id, username, password, role FROM users WHERE username = ? LIMIT 2', [$username]);
+        $matches = rows('SELECT user_id, username, password_hash, role FROM users WHERE username = ? LIMIT 2', [$username]);
         $record = count($matches) === 1 ? $matches[0] : null;
-        $hash = $record['password'] ?? '$2y$12$Zx0XIeRxqriX/cKEm93K4uhHxAc07qZQovjs48Z8f1enygrrYQ9TO';
+        $hash = $record['password_hash'] ?? '$2y$12$Zx0XIeRxqriX/cKEm93K4uhHxAc07qZQovjs48Z8f1enygrrYQ9TO';
         $valid = password_verify($password, $hash);
         if (!$record || !$valid) throw new InvalidArgumentException('Invalid username or password.');
         if (!session_regenerate_id(true)) throw new RuntimeException('Session could not be renewed.');
