@@ -1,67 +1,109 @@
 CREATE TABLE IF NOT EXISTS users (
- user_id INT NOT NULL AUTO_INCREMENT,
- first_name VARCHAR(100) NOT NULL,
- last_name VARCHAR(100) NOT NULL,
- email VARCHAR(255) NOT NULL,
- username VARCHAR(100) NOT NULL,
- password VARCHAR(255) NOT NULL,
- role ENUM('user','admin') NOT NULL DEFAULT 'user',
- date_created TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
- PRIMARY KEY(user_id), UNIQUE KEY users_username(username), UNIQUE KEY users_email(email)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-CREATE TABLE IF NOT EXISTS checkins (
- checkin_id INT NOT NULL AUTO_INCREMENT,
- user_id INT NOT NULL,
- date DATE NOT NULL,
- mood TINYINT NOT NULL,
- craving_level TINYINT NOT NULL,
- behavior_occurred ENUM('yes','no') NOT NULL,
- trigger_categories VARCHAR(255) NOT NULL DEFAULT '',
- notes TEXT NOT NULL,
- PRIMARY KEY(checkin_id), UNIQUE KEY user_checkin_date(user_id,date),
- FOREIGN KEY(user_id) REFERENCES users(user_id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-CREATE TABLE IF NOT EXISTS triggers (
- trigger_id INT NOT NULL AUTO_INCREMENT,
- user_id INT NOT NULL,
- category VARCHAR(30) NOT NULL,
- description VARCHAR(500) NOT NULL,
- craving_level TINYINT NOT NULL,
- date DATE NOT NULL,
- notes TEXT NOT NULL,
- PRIMARY KEY(trigger_id), KEY user_trigger_date(user_id,date),
- FOREIGN KEY(user_id) REFERENCES users(user_id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+    user_id INT NOT NULL AUTO_INCREMENT,
+    first_name VARCHAR(100) NOT NULL,
+    last_name VARCHAR(100) NOT NULL,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    role VARCHAR(20) NOT NULL DEFAULT 'user',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id)
+);
+
+CREATE TABLE IF NOT EXISTS daily_checkins (
+    checkin_id INT NOT NULL AUTO_INCREMENT,
+    user_id INT NOT NULL,
+    checkin_date DATE NOT NULL,
+    mood_rating TINYINT NOT NULL,
+    craving_rating TINYINT NOT NULL,
+    behavior_occurred BOOLEAN NOT NULL,
+    notes TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (checkin_id),
+    FOREIGN KEY (user_id)
+        REFERENCES users(user_id)
+        ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS checkin_triggers (
+    checkin_trigger_id INT NOT NULL AUTO_INCREMENT,
+    checkin_id INT NOT NULL,
+    trigger_type ENUM(
+        'person',
+        'place',
+        'thing',
+        'event',
+        'stress',
+        'boredom'
+    ) NOT NULL,
+    PRIMARY KEY (checkin_trigger_id),
+    FOREIGN KEY (checkin_id)
+        REFERENCES daily_checkins(checkin_id)
+        ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS goals (
- goal_id VARCHAR(80) NOT NULL,
- user_id INT NOT NULL,
- goal_title VARCHAR(80) NOT NULL,
- category VARCHAR(30) NOT NULL,
- target_amount INT NOT NULL,
- unit VARCHAR(30) NOT NULL,
- target_date DATE NOT NULL,
- description VARCHAR(500) NOT NULL DEFAULT '',
- created_at BIGINT NOT NULL,
- sample TINYINT NOT NULL DEFAULT 0,
- PRIMARY KEY(goal_id), KEY user_goal_date(user_id,target_date),
- FOREIGN KEY(user_id) REFERENCES users(user_id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-CREATE TABLE IF NOT EXISTS goal_progress (
- entry_id VARCHAR(80) NOT NULL,
- goal_id VARCHAR(80) NOT NULL,
- amount INT NOT NULL,
- date DATE NOT NULL,
- notes VARCHAR(500) NOT NULL DEFAULT '',
- created_at BIGINT NOT NULL,
- PRIMARY KEY(entry_id), KEY goal_entry_date(goal_id,date),
- FOREIGN KEY(goal_id) REFERENCES goals(goal_id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+    goal_id INT NOT NULL AUTO_INCREMENT,
+    user_id INT NOT NULL,
+    title VARCHAR(80) NOT NULL,
+    category VARCHAR(50) NOT NULL,
+    target_amount INT NOT NULL,
+    unit VARCHAR(30) NOT NULL,
+    target_date DATE NOT NULL,
+    notes TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (goal_id),
+    FOREIGN KEY (user_id)
+        REFERENCES users(user_id)
+        ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS progress_entries (
+    progress_id INT NOT NULL AUTO_INCREMENT,
+    goal_id INT NOT NULL,
+    user_id INT NOT NULL,
+    amount_completed INT NOT NULL,
+    progress_date DATE NOT NULL,
+    notes TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (progress_id),
+    FOREIGN KEY (goal_id)
+        REFERENCES goals(goal_id)
+        ON DELETE CASCADE,
+    FOREIGN KEY (user_id)
+        REFERENCES users(user_id)
+        ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS triggers (
+    trigger_id INT NOT NULL AUTO_INCREMENT,
+    user_id INT NOT NULL,
+    category ENUM(
+        'person',
+        'place',
+        'thing',
+        'event',
+        'emotion',
+        'other'
+    ) NOT NULL,
+    description VARCHAR(255) NOT NULL,
+    trigger_date DATE NOT NULL,
+    craving_level TINYINT NOT NULL,
+    notes TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (trigger_id),
+    FOREIGN KEY (user_id)
+        REFERENCES users(user_id)
+        ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS resources (
- resource_id INT NOT NULL AUTO_INCREMENT,
- title VARCHAR(200) NOT NULL,
- description TEXT NOT NULL,
- category VARCHAR(30) NOT NULL,
- link VARCHAR(1000) NOT NULL DEFAULT '',
- phone VARCHAR(60) NOT NULL DEFAULT '',
- PRIMARY KEY(resource_id), KEY resource_category(category)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+    resource_id INT NOT NULL AUTO_INCREMENT,
+    title VARCHAR(100) NOT NULL,
+    category VARCHAR(50) NOT NULL,
+    description TEXT NOT NULL,
+    website_url VARCHAR(255),
+    phone VARCHAR(30),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (resource_id)
+);
