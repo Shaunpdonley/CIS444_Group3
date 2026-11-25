@@ -147,7 +147,7 @@ function makeGoalCard(goal) {
         deleteButton.setAttribute("aria-label", "Delete goal: " + goal.title);
         editButton.addEventListener("click", () => editGoal(goal.id));
         deleteButton.addEventListener("click", () => deleteGoal(goal.id));
-        card.querySelector(".log-link").href = "progress.html?goal=" + encodeURIComponent(goal.id);
+        card.querySelector(".log-link").href = "progress.php?goal=" + encodeURIComponent(goal.id);
     } else {
         const button = card.querySelector(".choose-goal");
         button.setAttribute("aria-label", "Log progress for: " + goal.title);
