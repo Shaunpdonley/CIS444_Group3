@@ -1,0 +1,58 @@
++---------+------------+-----------+----------------------+----------+----------------------+-------+---------------------+
+| user_id | first_name | last_name | email                | username | password_hash_start  | role  | date_created        |
++---------+------------+-----------+----------------------+----------+----------------------+-------+---------------------+
+|       6 | Maria      | Garcia    | mgarcia@example.com  | mgarcia  | $2y$10$ACwJht5tlxMjc | user  | 2026-11-24 14:31:55 |
+|       7 | James      | Lee       | jlee@example.com     | jlee     | $2y$10$ACwJht5tlxMjc | user  | 2026-11-24 14:31:55 |
+|       8 | Tina       | Nguyen    | tnguyen@example.com  | tnguyen  | $2y$10$ACwJht5tlxMjc | user  | 2026-11-24 14:31:55 |
+|       9 | Site       | Admin     | rt_admin@example.com | rt_admin | $2y$10$VeQth9BAiOyTw | admin | 2026-11-24 14:31:55 |
++---------+------------+-----------+----------------------+----------+----------------------+-------+---------------------+
++------------+---------+------------+------+---------------+-------------------+--------------------+--------------------------------------------------+
+| checkin_id | user_id | date       | mood | craving_level | behavior_occurred | trigger_categories | notes                                            |
++------------+---------+------------+------+---------------+-------------------+--------------------+--------------------------------------------------+
+|         11 |       6 | 2026-11-18 |    2 |             4 | no                | stress,place       | Rough day at work, went for a walk instead.      |
+|         12 |       6 | 2026-11-19 |    3 |             3 | no                | boredom            | Called my sponsor in the evening.                |
+|         13 |       6 | 2026-11-20 |    4 |             2 | no                |                    | Good sleep, felt steady.                         |
+|         14 |       6 | 2026-11-21 |    2 |             5 | yes               | person,event       | Friend's party. Slipped, back on track tomorrow. |
+|         15 |       6 | 2026-11-22 |    3 |             3 | no                | stress             | Back on track.                                   |
+|         16 |       6 | 2026-11-23 |    4 |             2 | no                |                    | Went to a meeting.                               |
+|         17 |       7 | 2026-11-20 |    3 |             3 | no                | thing              | First week without cigarettes.                   |
+|         18 |       7 | 2026-11-22 |    4 |             2 | no                |                    | Gym helped a lot.                                |
+|         19 |       8 | 2026-11-23 |    5 |             1 | no                |                    | Thirty days today!                               |
++------------+---------+------------+------+---------------+-------------------+--------------------+--------------------------------------------------+
++------------+---------+----------+----------------------------------+---------------+------------+-------------------------------------+
+| trigger_id | user_id | category | description                      | craving_level | date       | notes                               |
++------------+---------+----------+----------------------------------+---------------+------------+-------------------------------------+
+|          9 |       6 | place    | Drove past my old bar            |             4 | 2026-11-18 | Taking a different route home now.  |
+|         10 |       6 | emotion  | Anxious after a work deadline    |             3 | 2026-11-19 |                                     |
+|         11 |       6 | person   | Ran into an old drinking buddy   |             5 | 2026-11-21 | Leave early if he is there.         |
+|         12 |       6 | place    | Grocery store wine aisle         |             3 | 2026-11-22 | Use self-checkout, skip that aisle. |
+|         13 |       7 | thing    | Smelled smoke outside the office |             3 | 2026-11-20 | Chewed gum.                         |
+|         14 |       8 | event    | Family holiday dinner planning   |             2 | 2026-11-23 |                                     |
++------------+---------+----------+----------------------------------+---------------+------------+-------------------------------------+
++----------------------------------+---------+-------------------------+----------------+---------------+----------+-------------+---------------------------------------+---------------+--------+
+| goal_id                          | user_id | goal_title              | category       | target_amount | unit     | target_date | description                           | created_at    | sample |
++----------------------------------+---------+-------------------------+----------------+---------------+----------+-------------+---------------------------------------+---------------+--------+
+| da3cb817e85611f19b680050568b5898 |       6 | Attend support meetings | Support        |             8 | meetings | 2026-12-31  | Two meetings a week through December. | 1795559515144 |      0 |
+| da3cba8ee85611f19b680050568b5898 |       6 | Walk every day          | Healthy habits |            30 | days     | 2026-12-15  |                                       | 1795559515145 |      0 |
+| da3cbc41e85611f19b680050568b5898 |       7 | Smoke-free days         | Wellness       |            60 | days     | 2027-01-20  | Use the patch for the first month.    | 1795559515146 |      0 |
+| da3cbddde85611f19b680050568b5898 |       8 | Read recovery books     | Personal       |             3 | books    | 2026-12-20  |                                       | 1795559515147 |      0 |
++----------------------------------+---------+-------------------------+----------------+---------------+----------+-------------+---------------------------------------+---------------+--------+
++----------------------------------+----------------------------------+--------+------------+--------------------------------+---------------+
+| entry_id                         | goal_id                          | amount | date       | notes                          | created_at    |
++----------------------------------+----------------------------------+--------+------------+--------------------------------+---------------+
+| da3ce644e85611f19b680050568b5898 | da3cb817e85611f19b680050568b5898 |      2 | 2026-11-16 | Tuesday and Thursday meetings. | 1795559515154 |
+| da3ce8d8e85611f19b680050568b5898 | da3cb817e85611f19b680050568b5898 |      2 | 2026-11-23 |                                | 1795559515155 |
+| da3ce9d2e85611f19b680050568b5898 | da3cba8ee85611f19b680050568b5898 |      7 | 2026-11-22 | One full week.                 | 1795559515156 |
+| da3cea61e85611f19b680050568b5898 | da3cbc41e85611f19b680050568b5898 |     10 | 2026-11-22 | Ten days in.                   | 1795559515157 |
+| da3ceb08e85611f19b680050568b5898 | da3cbddde85611f19b680050568b5898 |      1 | 2026-11-19 | Finished the first one.        | 1795559515158 |
++----------------------------------+----------------------------------+--------+------------+--------------------------------+---------------+
++-------------+------------------------------------+-----------------------------------------------------------------------------+----------+----------------------------------------------------+----------------+
+| resource_id | title                              | description                                                                 | category | link                                               | phone          |
++-------------+------------------------------------+-----------------------------------------------------------------------------+----------+----------------------------------------------------+----------------+
+|           1 | 988 Suicide & Crisis Lifeline      | Free, confidential support 24/7 for anyone in emotional distress or crisis. | crisis   | https://988lifeline.org                            | 988            |
+|           2 | SAMHSA National Helpline           | Free, confidential treatment referral and information line, 24/7.           | general  | https://www.samhsa.gov/find-help/national-helpline | 1-800-662-4357 |
+|           3 | Alcoholics Anonymous               | Peer support meetings for people who want to stop drinking.                 | alcohol  | https://www.aa.org                                 |                |
+|           4 | Narcotics Anonymous                | Peer support meetings for people recovering from drug addiction.            | drugs    | https://na.org                                     |                |
+|           5 | Smokefree.gov                      | Tools, apps, and coaching to help you quit smoking or vaping.               | smoking  | https://smokefree.gov                              | 1-800-QUIT-NOW |
+|           6 | National Problem Gambling Helpline | Confidential 24/7 help for gambling problems.                               | gambling | https://www.ncpgambling.org                        | 1-800-GAMBLER  |
++-------------+------------------------------------+-----------------------------------------------------------------------------+----------+----------------------------------------------------+----------------+
