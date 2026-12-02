@@ -7,6 +7,8 @@ CREATE TABLE IF NOT EXISTS users (
     password_hash VARCHAR(255) NOT NULL,
     role VARCHAR(20) NOT NULL DEFAULT 'user',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (user_id)
 );
 
@@ -19,6 +21,8 @@ CREATE TABLE IF NOT EXISTS daily_checkins (
     behavior_occurred BOOLEAN NOT NULL,
     notes TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (checkin_id),
     FOREIGN KEY (user_id)
         REFERENCES users(user_id)
@@ -52,6 +56,9 @@ CREATE TABLE IF NOT EXISTS goals (
     target_date DATE NOT NULL,
     notes TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
+    completed_at TIMESTAMP NULL DEFAULT NULL,
     PRIMARY KEY (goal_id),
     FOREIGN KEY (user_id)
         REFERENCES users(user_id)
@@ -66,6 +73,8 @@ CREATE TABLE IF NOT EXISTS progress_entries (
     progress_date DATE NOT NULL,
     notes TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (progress_id),
     FOREIGN KEY (goal_id)
         REFERENCES goals(goal_id)
@@ -91,6 +100,8 @@ CREATE TABLE IF NOT EXISTS triggers (
     craving_level TINYINT NOT NULL,
     notes TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (trigger_id),
     FOREIGN KEY (user_id)
         REFERENCES users(user_id)
@@ -105,5 +116,7 @@ CREATE TABLE IF NOT EXISTS resources (
     website_url VARCHAR(255),
     phone VARCHAR(30),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (resource_id)
 );
