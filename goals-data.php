@@ -1,4 +1,5 @@
 <?php
+
 require __DIR__ . '/includes/common.php';
 
 header('Content-Type: application/json; charset=UTF-8');
@@ -6,6 +7,11 @@ header('Content-Type: application/json; charset=UTF-8');
 $current = user(false, true);
 $uid = $current['user_id'];
 
+
+/*
+ * Return the current goal/progress data
+ * for the logged-in user.
+ */
 function goal_state($uid)
 {
     $goals = [];
@@ -29,6 +35,10 @@ function goal_state($uid)
             'dueDate' => $g['target_date'],
             'notes' => $g['notes'] ?? '',
             'createdAt' => strtotime($g['created_at']) * 1000,
+            'completedAt' =>
+                $g['completed_at']
+                    ? strtotime($g['completed_at']) * 1000
+                    : null,
             'sample' => false
         ];
     }
@@ -60,6 +70,87 @@ function goal_state($uid)
         'entries' => $entries
     ];
 }
+
+
+/*
+ * Recalculate whether a goal has been completed.
+ *
+ * If total progress is equal to or greater than
+ * the target, completed_at receives a timestamp.
+ *
+ * If progress later falls below the target,
+ * completed_at is cleared.
+ */
+function update_goal_completion($goalId, $uid)
+{
+    $goal = one(
+        'SELECT
+            g.goal_id,
+            g.target_amount,
+            COALESCE(
+                SUM(p.amount_completed),
+                0
+            ) AS total_progress
+         FROM goals g
+         LEFT JOIN progress_entries p
+           ON p.goal_id = g.goal_id
+         WHERE g.goal_id = ?
+         AND g.user_id = ?
+         GROUP BY
+            g.goal_id,
+            g.target_amount',
+        [
+            $goalId,
+            $uid
+        ]
+    );
+
+    if (!$goal) {
+        return;
+    }
+
+    $completed =
+        (int) $goal['total_progress']
+        >=
+        (int) $goal['target_amount'];
+
+    if ($completed) {
+
+        /*
+         * COALESCE preserves the original
+         * completion date if the goal was
+         * already completed.
+         */
+        sql(
+            'UPDATE goals
+             SET completed_at =
+                COALESCE(
+                    completed_at,
+                    CURRENT_TIMESTAMP
+                )
+             WHERE goal_id = ?
+             AND user_id = ?',
+            [
+                $goalId,
+                $uid
+            ]
+        );
+
+    } else {
+
+        sql(
+            'UPDATE goals
+             SET completed_at = NULL
+             WHERE goal_id = ?
+             AND user_id = ?',
+            [
+                $goalId,
+                $uid
+            ]
+        );
+    }
+}
+
 
 try {
 
@@ -94,6 +185,10 @@ try {
 
         db()->begin_transaction();
 
+
+        /*
+         * CREATE / UPDATE GOAL
+         */
         if ($action === 'save_goal') {
 
             $id = text(
@@ -104,12 +199,16 @@ try {
             );
 
             if ($id !== '') {
+
                 $goal = one(
                     'SELECT goal_id
                      FROM goals
                      WHERE goal_id = ?
                      AND user_id = ?',
-                    [$id, $uid]
+                    [
+                        $id,
+                        $uid
+                    ]
                 );
 
                 if (!$goal) {
@@ -186,6 +285,13 @@ try {
                     ]
                 );
 
+                $newGoalId = db()->insert_id;
+
+                update_goal_completion(
+                    $newGoalId,
+                    $uid
+                );
+
             } else {
 
                 sql(
@@ -209,9 +315,25 @@ try {
                         $uid
                     ]
                 );
+
+                /*
+                 * Editing the target amount can
+                 * change whether the goal counts
+                 * as completed.
+                 */
+                update_goal_completion(
+                    (int) $id,
+                    $uid
+                );
             }
 
-        } elseif ($action === 'delete_goal') {
+
+        /*
+         * DELETE GOAL
+         */
+        } elseif (
+            $action === 'delete_goal'
+        ) {
 
             $id = number(
                 $payload,
@@ -225,7 +347,10 @@ try {
                  FROM goals
                  WHERE goal_id = ?
                  AND user_id = ?',
-                [$id, $uid]
+                [
+                    $id,
+                    $uid
+                ]
             );
 
             if (!$goal) {
@@ -238,10 +363,19 @@ try {
                 'DELETE FROM goals
                  WHERE goal_id = ?
                  AND user_id = ?',
-                [$id, $uid]
+                [
+                    $id,
+                    $uid
+                ]
             );
 
-        } elseif ($action === 'save_entry') {
+
+        /*
+         * CREATE / UPDATE PROGRESS ENTRY
+         */
+        } elseif (
+            $action === 'save_entry'
+        ) {
 
             $id = text(
                 $payload,
@@ -262,7 +396,10 @@ try {
                  FROM goals
                  WHERE goal_id = ?
                  AND user_id = ?',
-                [$goalId, $uid]
+                [
+                    $goalId,
+                    $uid
+                ]
             );
 
             if (!$goal) {
@@ -274,19 +411,24 @@ try {
             if ($id !== '') {
 
                 $entry = one(
-                    'SELECT p.progress_id,
-                            p.goal_id
+                    'SELECT
+                        p.progress_id,
+                        p.goal_id
                      FROM progress_entries p
                      JOIN goals g
                        ON g.goal_id = p.goal_id
                      WHERE p.progress_id = ?
                      AND g.user_id = ?',
-                    [$id, $uid]
+                    [
+                        $id,
+                        $uid
+                    ]
                 );
 
                 if (
                     !$entry ||
-                    (int) $entry['goal_id'] !== $goalId
+                    (int) $entry['goal_id']
+                    !== $goalId
                 ) {
                     throw new InvalidArgumentException(
                         'Progress update not found.'
@@ -354,7 +496,22 @@ try {
                 );
             }
 
-        } elseif ($action === 'delete_entry') {
+            /*
+             * Recalculate completion every time
+             * progress is added or edited.
+             */
+            update_goal_completion(
+                $goalId,
+                $uid
+            );
+
+
+        /*
+         * DELETE PROGRESS ENTRY
+         */
+        } elseif (
+            $action === 'delete_entry'
+        ) {
 
             $id = number(
                 $payload,
@@ -363,12 +520,22 @@ try {
                 PHP_INT_MAX
             );
 
+            /*
+             * Keep goal_id before deleting the
+             * progress record so the goal can
+             * be recalculated afterward.
+             */
             $entry = one(
-                'SELECT progress_id
+                'SELECT
+                    progress_id,
+                    goal_id
                  FROM progress_entries
                  WHERE progress_id = ?
                  AND user_id = ?',
-                [$id, $uid]
+                [
+                    $id,
+                    $uid
+                ]
             );
 
             if (!$entry) {
@@ -381,10 +548,24 @@ try {
                 'DELETE FROM progress_entries
                  WHERE progress_id = ?
                  AND user_id = ?',
-                [$id, $uid]
+                [
+                    $id,
+                    $uid
+                ]
             );
 
-        } elseif ($action === 'samples') {
+            update_goal_completion(
+                (int) $entry['goal_id'],
+                $uid
+            );
+
+
+        /*
+         * CREATE SAMPLE GOALS
+         */
+        } elseif (
+            $action === 'samples'
+        ) {
 
             if (
                 one(
@@ -424,7 +605,9 @@ try {
                 ]
             ];
 
-            foreach ($samples as $sample) {
+            foreach (
+                $samples as $sample
+            ) {
 
                 sql(
                     'INSERT INTO goals
@@ -449,7 +632,8 @@ try {
                     ]
                 );
 
-                $goalId = db()->insert_id;
+                $goalId =
+                    db()->insert_id;
 
                 sql(
                     'INSERT INTO progress_entries
@@ -469,29 +653,51 @@ try {
                         'Sample progress update.'
                     ]
                 );
+
+                /*
+                 * The third sample reaches its
+                 * target immediately, so this
+                 * records completed_at.
+                 */
+                update_goal_completion(
+                    $goalId,
+                    $uid
+                );
             }
         }
 
         db()->commit();
 
-    } elseif ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+    } elseif (
+        $_SERVER['REQUEST_METHOD']
+        !== 'GET'
+    ) {
 
         http_response_code(405);
-        header('Allow: GET, POST');
+
+        header(
+            'Allow: GET, POST'
+        );
 
         echo json_encode([
-            'error' => 'Use GET or POST.'
+            'error' =>
+                'Use GET or POST.'
         ]);
 
         exit;
     }
 
     echo json_encode([
-        'data' => goal_state($uid),
-        'csrf_token' => $_SESSION['csrf']
+        'data' =>
+            goal_state($uid),
+
+        'csrf_token' =>
+            $_SESSION['csrf']
     ]);
 
-} catch (InvalidArgumentException $error) {
+} catch (
+    InvalidArgumentException $error
+) {
 
     if (posted()) {
         db()->rollback();
@@ -500,6 +706,7 @@ try {
     http_response_code(422);
 
     echo json_encode([
-        'error' => $error->getMessage()
+        'error' =>
+            $error->getMessage()
     ]);
 }
