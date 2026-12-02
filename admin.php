@@ -7,9 +7,11 @@ $current = user(true);
 $message = '';
 
 if (posted()) {
+
     csrf();
 
     try {
+
         $entity = choice(
             $_POST,
             'entity',
@@ -22,6 +24,9 @@ if (posted()) {
             ['save', 'delete']
         );
 
+        /*
+         * RESOURCE MANAGEMENT
+         */
         if ($entity === 'resource') {
 
             $id = text(
@@ -59,6 +64,8 @@ if (posted()) {
                     [$id]
                 );
 
+                flash('Resource deleted.');
+
             } else {
 
                 $values = resource_values($_POST);
@@ -78,6 +85,8 @@ if (posted()) {
                         $values
                     );
 
+                    flash('Resource created.');
+
                 } else {
 
                     sql(
@@ -93,57 +102,74 @@ if (posted()) {
                             [$id]
                         )
                     );
+
+                    flash('Resource updated.');
                 }
             }
 
-            flash(
-                'Resource '
-                . (
-                    $action === 'delete'
-                        ? 'deleted.'
-                        : 'saved.'
-                )
-            );
-
+        /*
+         * USER MANAGEMENT
+         */
         } else {
 
-            $id = number(
+            $id = text(
                 $_POST,
                 'user_id',
-                1,
-                PHP_INT_MAX
+                20,
+                false
             );
 
-            $target = one(
-                'SELECT user_id, role
-                 FROM users
-                 WHERE user_id = ?',
-                [$id]
-            );
-
-            if (!$target) {
-                throw new InvalidArgumentException(
-                    'User not found.'
-                );
-            }
-
-            if (
-                (int) $id ===
-                (int) $current['user_id']
-            ) {
-                throw new InvalidArgumentException(
-                    'Use a different administrator account to change or delete your own account.'
-                );
-            }
-
+            /*
+             * DELETE USER
+             */
             if ($action === 'delete') {
+
+                if ($id === '') {
+                    throw new InvalidArgumentException(
+                        'Choose a user to delete.'
+                    );
+                }
+
+                $userId = number(
+                    $_POST,
+                    'user_id',
+                    1,
+                    PHP_INT_MAX
+                );
+
+                $target = one(
+                    'SELECT user_id, role
+                     FROM users
+                     WHERE user_id = ?',
+                    [$userId]
+                );
+
+                if (!$target) {
+                    throw new InvalidArgumentException(
+                        'User not found.'
+                    );
+                }
+
+                if (
+                    (int) $userId ===
+                    (int) $current['user_id']
+                ) {
+                    throw new InvalidArgumentException(
+                        'Use a different administrator account to delete your own account.'
+                    );
+                }
 
                 sql(
                     'DELETE FROM users
                      WHERE user_id = ?',
-                    [$id]
+                    [$userId]
                 );
 
+                flash('User deleted.');
+
+            /*
+             * CREATE / EDIT USER
+             */
             } else {
 
                 $firstName = text(
@@ -180,78 +206,227 @@ if (posted()) {
                     !filter_var(
                         $email,
                         FILTER_VALIDATE_EMAIL
-                    ) ||
+                    )
+                ) {
+                    throw new InvalidArgumentException(
+                        'Enter a valid email address.'
+                    );
+                }
+
+                if (
                     !preg_match(
                         '/^[A-Za-z0-9_.-]{3,50}$/',
                         $username
                     )
                 ) {
                     throw new InvalidArgumentException(
-                        'Enter a valid email and username.'
+                        'Use 3 to 50 letters, numbers, dots, underscores, or hyphens for the username.'
                     );
                 }
 
-                if (
-                    one(
-                        'SELECT user_id
-                         FROM users
-                         WHERE user_id <> ?
-                         AND
-                         (
-                             username = ?
-                             OR email = ?
-                         )',
+                /*
+                 * CREATE NEW USER
+                 */
+                if ($id === '') {
+
+                    if (
+                        one(
+                            'SELECT user_id
+                             FROM users
+                             WHERE username = ?
+                             OR email = ?',
+                            [
+                                $username,
+                                $email
+                            ]
+                        )
+                    ) {
+                        throw new InvalidArgumentException(
+                            'That username or email is already in use.'
+                        );
+                    }
+
+                    $password =
+                        $_POST['newPassword']
+                        ?? '';
+
+                    $confirmPassword =
+                        $_POST['confirmPassword']
+                        ?? '';
+
+                    if (
+                        !is_string($password) ||
+                        strpos(
+                            $password,
+                            "\0"
+                        ) !== false ||
+                        !preg_match(
+                            '//u',
+                            $password
+                        )
+                    ) {
+                        throw new InvalidArgumentException(
+                            'Enter a valid password.'
+                        );
+                    }
+
+                    if (
+                        preg_match_all(
+                            '/./us',
+                            $password
+                        ) < 8
+                    ) {
+                        throw new InvalidArgumentException(
+                            'Use at least 8 characters for the password.'
+                        );
+                    }
+
+                    if (
+                        strlen($password) > 72
+                    ) {
+                        throw new InvalidArgumentException(
+                            'That password is too long.'
+                        );
+                    }
+
+                    if (
+                        !is_string(
+                            $confirmPassword
+                        ) ||
+                        $password !==
+                        $confirmPassword
+                    ) {
+                        throw new InvalidArgumentException(
+                            'Passwords do not match.'
+                        );
+                    }
+
+                    $passwordHash =
+                        password_hash(
+                            $password,
+                            PASSWORD_DEFAULT
+                        );
+
+                    sql(
+                        'INSERT INTO users
+                        (
+                            first_name,
+                            last_name,
+                            email,
+                            username,
+                            password_hash,
+                            role
+                        )
+                        VALUES (?, ?, ?, ?, ?, ?)',
                         [
-                            $id,
+                            $firstName,
+                            $lastName,
+                            $email,
                             $username,
-                            $email
+                            $passwordHash,
+                            $role
                         ]
-                    )
-                ) {
-                    throw new InvalidArgumentException(
-                        'That username or email is already in use.'
                     );
+
+                    flash('User created.');
+
+                /*
+                 * EDIT EXISTING USER
+                 */
+                } else {
+
+                    $userId = number(
+                        $_POST,
+                        'user_id',
+                        1,
+                        PHP_INT_MAX
+                    );
+
+                    $target = one(
+                        'SELECT user_id, role
+                         FROM users
+                         WHERE user_id = ?',
+                        [$userId]
+                    );
+
+                    if (!$target) {
+                        throw new InvalidArgumentException(
+                            'User not found.'
+                        );
+                    }
+
+                    if (
+                        (int) $userId ===
+                        (int) $current['user_id']
+                    ) {
+                        throw new InvalidArgumentException(
+                            'Use a different administrator account to change your own account.'
+                        );
+                    }
+
+                    if (
+                        one(
+                            'SELECT user_id
+                             FROM users
+                             WHERE user_id <> ?
+                             AND
+                             (
+                                 username = ?
+                                 OR email = ?
+                             )',
+                            [
+                                $userId,
+                                $username,
+                                $email
+                            ]
+                        )
+                    ) {
+                        throw new InvalidArgumentException(
+                            'That username or email is already in use.'
+                        );
+                    }
+
+                    sql(
+                        'UPDATE users
+                         SET first_name = ?,
+                             last_name = ?,
+                             email = ?,
+                             username = ?,
+                             role = ?
+                         WHERE user_id = ?',
+                        [
+                            $firstName,
+                            $lastName,
+                            $email,
+                            $username,
+                            $role,
+                            $userId
+                        ]
+                    );
+
+                    flash('User updated.');
                 }
-
-                sql(
-                    'UPDATE users
-                     SET first_name = ?,
-                         last_name = ?,
-                         email = ?,
-                         username = ?,
-                         role = ?
-                     WHERE user_id = ?',
-                    [
-                        $firstName,
-                        $lastName,
-                        $email,
-                        $username,
-                        $role,
-                        $id
-                    ]
-                );
             }
-
-            flash(
-                'User '
-                . (
-                    $action === 'delete'
-                        ? 'deleted.'
-                        : 'updated.'
-                )
-            );
         }
 
         redirect('admin.php');
 
-    } catch (InvalidArgumentException $error) {
+    } catch (
+        InvalidArgumentException $error
+    ) {
 
-        $message = $error->getMessage();
+        $message =
+            $error->getMessage();
+
         http_response_code(422);
 
-    } catch (mysqli_sql_exception $error) {
+    } catch (
+        mysqli_sql_exception $error
+    ) {
 
-        if ($error->getCode() !== 1062) {
+        if (
+            $error->getCode() !== 1062
+        ) {
             throw $error;
         }
 
@@ -262,12 +437,24 @@ if (posted()) {
     }
 }
 
+
+/*
+ * LOAD ADMIN DATA
+ */
+
 $editUser = null;
 $editResource = null;
 
 try {
 
-    if (!empty($_GET['edit_user'])) {
+    /*
+     * USER TO EDIT
+     */
+    if (
+        !empty(
+            $_GET['edit_user']
+        )
+    ) {
 
         $editUser = one(
             'SELECT
@@ -296,7 +483,15 @@ try {
         }
     }
 
-    if (!empty($_GET['edit_resource'])) {
+
+    /*
+     * RESOURCE TO EDIT
+     */
+    if (
+        !empty(
+            $_GET['edit_resource']
+        )
+    ) {
 
         $editResource = one(
             'SELECT *
@@ -319,6 +514,11 @@ try {
         }
     }
 
+
+    /*
+     * USER SEARCH
+     */
+
     $where = [];
     $params = [];
 
@@ -337,18 +537,26 @@ try {
               OR username LIKE ?
               OR email LIKE ?)';
 
-        $params = array_fill(
-            0,
-            4,
-            '%' . $keyword . '%'
-        );
+        $search =
+            '%' .
+            $keyword .
+            '%';
+
+        $params = [
+            $search,
+            $search,
+            $search,
+            $search
+        ];
     }
 
     if (
-        ($_GET['role'] ?? '') !== ''
+        ($_GET['role'] ?? '')
+        !== ''
     ) {
 
-        $where[] = 'role = ?';
+        $where[] =
+            'role = ?';
 
         $params[] = choice(
             $_GET,
@@ -356,6 +564,42 @@ try {
             ['user', 'admin']
         );
     }
+
+
+    /*
+     * USER SORTING
+     */
+
+    $userSort = text(
+        $_GET,
+        'user-sort',
+        20,
+        false
+    );
+
+    $userOrder = [
+        'username' =>
+            'username ASC',
+
+        'name' =>
+            'last_name ASC,
+             first_name ASC',
+
+        'newest' =>
+            'created_at DESC',
+
+        'oldest' =>
+            'created_at ASC',
+
+        'role' =>
+            'role ASC,
+             username ASC',
+
+        'updated' =>
+            'updated_at DESC'
+    ][$userSort]
+        ?? 'username ASC';
+
 
     $users = rows(
         'SELECT
@@ -365,27 +609,65 @@ try {
             email,
             username,
             role,
-            created_at
+            created_at,
+            updated_at
          FROM users'
-        . (
+        .
+        (
             $where
-                ? ' WHERE '
-                    . implode(
-                        ' AND ',
-                        $where
-                    )
+                ? ' WHERE ' .
+                  implode(
+                      ' AND ',
+                      $where
+                  )
                 : ''
         )
-        . ' ORDER BY username',
+        .
+        ' ORDER BY ' .
+        $userOrder,
         $params
     );
 
+
+    /*
+     * RESOURCE SEARCH + SORTING
+     */
+
+    $resourceSort = text(
+        $_GET,
+        'resource-sort',
+        20,
+        false
+    );
+
+    $allowedResourceSorts = [
+        'title',
+        'category',
+        'newest'
+    ];
+
+    if (
+        !in_array(
+            $resourceSort,
+            $allowedResourceSorts,
+            true
+        )
+    ) {
+        $resourceSort =
+            'title';
+    }
+
     $resourceSource = [
         'keyword' =>
-            $_GET['resource-keyword'] ?? '',
+            $_GET['resource-keyword']
+            ?? '',
 
         'category' =>
-            $_GET['search-category'] ?? ''
+            $_GET['search-category']
+            ?? '',
+
+        'sort' =>
+            $resourceSort
     ];
 
     $resources =
@@ -393,9 +675,12 @@ try {
             $resourceSource
         );
 
-} catch (InvalidArgumentException $error) {
+} catch (
+    InvalidArgumentException $error
+) {
 
-    $message = $error->getMessage();
+    $message =
+        $error->getMessage();
 
     $users = [];
     $resources = [];
@@ -403,14 +688,28 @@ try {
     http_response_code(422);
 }
 
+
+/*
+ * PAGE
+ */
+
 head(
     'Admin Dashboard',
     'admin'
 );
 
-error_message($message);
+error_message(
+    $message
+);
 
-echo '<div class="database-grid">';
+
+/*
+ * SUMMARY
+ */
+
+echo '
+<div class="database-grid">
+';
 
 $counts = [
     'users' =>
@@ -423,7 +722,10 @@ $counts = [
         'Total Resources'
 ];
 
-foreach ($counts as $table => $label) {
+foreach (
+    $counts as
+    $table => $label
+) {
 
     $total = one(
         "SELECT COUNT(*) AS total
@@ -447,14 +749,138 @@ foreach ($counts as $table => $label) {
 
 echo '
 </div>
+';
 
+
+/*
+ * CREATE USER
+ */
+
+echo '
+<h2>
+    Add User
+</h2>
+
+<form
+    method="POST"
+    action="admin.php"
+    class="database-panel"
+>
+
+'
+. token()
+. '
+
+<input
+    type="hidden"
+    name="entity"
+    value="user"
+>
+
+<input
+    type="hidden"
+    name="action"
+    value="save"
+>
+
+<input
+    type="hidden"
+    name="user_id"
+    value=""
+>
+';
+
+input(
+    'firstName',
+    'First Name',
+    '',
+    'text',
+    'required maxlength="100"'
+);
+
+input(
+    'lastName',
+    'Last Name',
+    '',
+    'text',
+    'required maxlength="100"'
+);
+
+input(
+    'email',
+    'Email',
+    '',
+    'email',
+    'required maxlength="100"'
+);
+
+input(
+    'username',
+    'Username',
+    '',
+    'text',
+    'required minlength="3" maxlength="50"'
+);
+
+input(
+    'newPassword',
+    'Password',
+    '',
+    'password',
+    'required minlength="8" maxlength="72" autocomplete="new-password"'
+);
+
+input(
+    'confirmPassword',
+    'Confirm Password',
+    '',
+    'password',
+    'required minlength="8" maxlength="72" autocomplete="new-password"'
+);
+
+select(
+    'role',
+    'Role',
+    [
+        'user' =>
+            'User',
+
+        'admin' =>
+            'Administrator'
+    ],
+    'user',
+    true
+);
+
+echo '
+<p>
+    Passwords must contain at least
+    8 characters.
+</p>
+
+<button
+    class="btn"
+    type="submit"
+>
+    Create User
+</button>
+
+</form>
+';
+
+
+/*
+ * USER SEARCH
+ */
+
+echo '
 <h2 id="users">
     Manage Users
 </h2>
 
 <form
     method="GET"
-    action="admin.php"
+    action="admin.php#users"
     class="database-panel database-grid"
 >
 ';
@@ -462,8 +888,14 @@ echo '
 input(
     'keyword',
     'Name, username, or email',
-    is_string($_GET['keyword'] ?? '')
-        ? ($_GET['keyword'] ?? '')
+    is_string(
+        $_GET['keyword']
+        ?? ''
+    )
+        ? (
+            $_GET['keyword']
+            ?? ''
+        )
         : ''
 );
 
@@ -471,27 +903,76 @@ select(
     'role',
     'Role',
     [
-        'user' => 'User',
-        'admin' => 'Administrator'
+        'user' =>
+            'User',
+
+        'admin' =>
+            'Administrator'
     ],
-    is_string($_GET['role'] ?? '')
-        ? ($_GET['role'] ?? '')
+    is_string(
+        $_GET['role']
+        ?? ''
+    )
+        ? (
+            $_GET['role']
+            ?? ''
+        )
         : ''
+);
+
+select(
+    'user-sort',
+    'Sort users by',
+    [
+        'username' =>
+            'Username A-Z',
+
+        'name' =>
+            'Last Name A-Z',
+
+        'newest' =>
+            'Newest Accounts',
+
+        'oldest' =>
+            'Oldest Accounts',
+
+        'role' =>
+            'Role',
+
+        'updated' =>
+            'Recently Updated'
+    ],
+    is_string(
+        $_GET['user-sort']
+        ?? ''
+    )
+        ? (
+            $_GET['user-sort']
+            ?? ''
+        )
+        : 'username'
 );
 
 echo '
 <div>
+
     <button class="btn">
-        Search Users
+        Search / Sort
     </button>
 
-    <a href="admin.php">
+    <a href="admin.php#users">
         Reset
     </a>
+
 </div>
 
 </form>
 ';
+
+
+/*
+ * EDIT USER
+ */
 
 if ($editUser) {
 
@@ -502,7 +983,9 @@ if ($editUser) {
         class="database-panel"
     >
 
-    <h3>Edit User</h3>
+    <h3>
+        Edit User
+    </h3>
 
     '
     . token()
@@ -524,50 +1007,54 @@ if ($editUser) {
         type="hidden"
         name="user_id"
         value="'
-        . h($editUser['user_id'])
+        . h(
+            $editUser['user_id']
+        )
         . '"
     >
     ';
 
-    foreach (
-        [
-            'firstName' =>
-                'first_name',
+    input(
+        'firstName',
+        'First Name',
+        $editUser['first_name'],
+        'text',
+        'required maxlength="100"'
+    );
 
-            'lastName' =>
-                'last_name',
+    input(
+        'lastName',
+        'Last Name',
+        $editUser['last_name'],
+        'text',
+        'required maxlength="100"'
+    );
 
-            'email' =>
-                'email',
+    input(
+        'email',
+        'Email',
+        $editUser['email'],
+        'email',
+        'required maxlength="100"'
+    );
 
-            'username' =>
-                'username'
-        ] as $id => $column
-    ) {
-
-        input(
-            $id,
-            ucfirst(
-                str_replace(
-                    '_',
-                    ' ',
-                    $column
-                )
-            ),
-            $editUser[$column],
-            $id === 'email'
-                ? 'email'
-                : 'text',
-            'required'
-        );
-    }
+    input(
+        'username',
+        'Username',
+        $editUser['username'],
+        'text',
+        'required minlength="3" maxlength="50"'
+    );
 
     select(
         'role',
         'Role',
         [
-            'user' => 'User',
-            'admin' => 'Administrator'
+            'user' =>
+                'User',
+
+            'admin' =>
+                'Administrator'
         ],
         $editUser['role'],
         true
@@ -578,13 +1065,18 @@ if ($editUser) {
             Save User
         </button>
 
-        <a href="admin.php">
+        <a href="admin.php#users">
             Cancel
         </a>
 
     </form>
     ';
 }
+
+
+/*
+ * USER TABLE
+ */
 
 echo '
 <div class="database-table-wrap">
@@ -598,7 +1090,8 @@ echo '
     <th>Username</th>
     <th>Email</th>
     <th>Role</th>
-    <th>Date Created</th>
+    <th>Created</th>
+    <th>Updated</th>
     <th>Actions</th>
 </tr>
 
@@ -621,19 +1114,33 @@ foreach ($users as $r) {
         . '</td>
 
         <td>'
-        . h($r['username'])
+        . h(
+            $r['username']
+        )
         . '</td>
 
         <td>'
-        . h($r['email'])
+        . h(
+            $r['email']
+        )
         . '</td>
 
         <td>'
-        . h($r['role'])
+        . h(
+            $r['role']
+        )
         . '</td>
 
         <td>'
-        . h($r['created_at'])
+        . h(
+            $r['created_at']
+        )
+        . '</td>
+
+        <td>'
+        . h(
+            $r['updated_at']
+        )
         . '</td>
 
         <td>
@@ -647,7 +1154,9 @@ foreach ($users as $r) {
         echo '
         <a
             href="admin.php?edit_user='
-            . h($r['user_id'])
+            . h(
+                $r['user_id']
+            )
             . '#users"
         >
             Edit
@@ -679,11 +1188,16 @@ foreach ($users as $r) {
             type="hidden"
             name="user_id"
             value="'
-            . h($r['user_id'])
+            . h(
+                $r['user_id']
+            )
             . '"
         >
 
-        <button class="btn danger">
+        <button
+            class="btn danger"
+            type="submit"
+        >
             Delete
         </button>
 
@@ -692,7 +1206,9 @@ foreach ($users as $r) {
 
     } else {
 
-        echo 'Current account';
+        echo '
+        Current account
+        ';
     }
 
     echo '
@@ -708,7 +1224,14 @@ echo '
 </table>
 
 </div>
+';
 
+
+/*
+ * RESOURCE MANAGEMENT
+ */
+
+echo '
 <h2 id="resources">
     Manage Resources
 </h2>
@@ -750,7 +1273,8 @@ echo '
 input(
     'title',
     'Title',
-    $editResource['title'] ?? '',
+    $editResource['title']
+        ?? '',
     'text',
     'required maxlength="100"'
 );
@@ -793,20 +1317,29 @@ input(
 );
 
 echo '
-<button class="btn">'
-    . (
-        $editResource
-            ? 'Save Resource'
-            : 'Add Resource'
-    )
-    . '</button>
+<button class="btn">
+'
+. (
+    $editResource
+        ? 'Save Resource'
+        : 'Add Resource'
+)
+. '
+</button>
 
-<a href="admin.php">
+<a href="admin.php#resources">
     Cancel / Clear
 </a>
 
 </form>
+';
 
+
+/*
+ * RESOURCE SEARCH AND SORT
+ */
+
+echo '
 <form
     method="GET"
     action="admin.php#resources"
@@ -845,11 +1378,41 @@ select(
         : ''
 );
 
+select(
+    'resource-sort',
+    'Sort resources by',
+    [
+        'title' =>
+            'Title A-Z',
+
+        'category' =>
+            'Category',
+
+        'newest' =>
+            'Newest First'
+    ],
+    is_string(
+        $_GET['resource-sort']
+        ?? ''
+    )
+        ? (
+            $_GET['resource-sort']
+            ?? ''
+        )
+        : 'title'
+);
+
 echo '
 <div>
+
     <button class="btn">
-        Search Resources
+        Search / Sort
     </button>
+
+    <a href="admin.php#resources">
+        Reset
+    </a>
+
 </div>
 
 </form>
