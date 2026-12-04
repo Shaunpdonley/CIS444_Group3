@@ -313,11 +313,16 @@ foreach ($records as $record) {
     <article class="database-panel">
 
         <h2>'
-            . h($record['checkin_date'])
-            . '</h2>
+    . h($record['checkin_date'])
+    . '</h2>
 
-        <p>
-            Mood:
+<p>
+    Last updated:
+    ' . h($record['updated_at']) . '
+</p>
+
+<p>
+    Mood:
             ' . h($record['mood_rating']) . '/5
             |
             Craving:
