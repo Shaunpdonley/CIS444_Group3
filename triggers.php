@@ -437,12 +437,17 @@ foreach ($records as $r) {
         . '</h3>
 
         <p>'
-        . h($r['trigger_date'])
-        . ' | '
-        . h($r['category'])
-        . ' | Craving: '
-        . h($r['craving_level'])
-        . '/5</p>
+. h($r['trigger_date'])
+. ' | '
+. h($r['category'])
+. ' | Craving: '
+. h($r['craving_level'])
+. '/5</p>
+
+<p>
+    Last updated:
+    ' . h($r['updated_at']) . '
+</p>
 
         <p class="database-notes">'
         . h($r['notes'])
