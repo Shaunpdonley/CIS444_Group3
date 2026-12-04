@@ -274,22 +274,99 @@ function updateUnitHelp() {
 }
 
 function renderProgress() {
+
     const totals = data.goals.map(goalTotals);
-    const completed = totals.filter(item => item.status === "completed").length;
-    document.getElementById("activeGoals").textContent = data.goals.length - completed;
-    document.getElementById("completedGoals").textContent = completed;
-    document.getElementById("overdueGoals").textContent = totals.filter(item => item.status === "overdue").length;
-    const average = totals.length ? Math.round(totals.reduce((sum, item) => sum + item.percent, 0) / totals.length) : 0;
-    document.getElementById("averageProgress").textContent = average + "%";
-    const list = document.getElementById("progressList");
+
+    const completed =
+        totals.filter(
+            item => item.status === "completed"
+        ).length;
+
+    const overdue =
+        totals.filter(
+            item => item.status === "overdue"
+        ).length;
+
+    const active =
+        totals.filter(
+            item => item.status === "active"
+        ).length;
+
+    document.getElementById(
+        "activeGoals"
+    ).textContent = active;
+
+    document.getElementById(
+        "completedGoals"
+    ).textContent = completed;
+
+    document.getElementById(
+        "overdueGoals"
+    ).textContent = overdue;
+
+    const average =
+        totals.length
+            ? Math.round(
+                totals.reduce(
+                    (sum, item) =>
+                        sum + item.percent,
+                    0
+                ) / totals.length
+            )
+            : 0;
+
+    document.getElementById(
+        "averageProgress"
+    ).textContent =
+        average + "%";
+
+    const list =
+        document.getElementById(
+            "progressList"
+        );
+
     list.replaceChildren();
-    data.goals.forEach(goal => list.append(makeGoalCard(goal)));
-    document.getElementById("progressEmpty").hidden = data.goals.length > 0;
-    document.getElementById("entryFields").disabled = data.goals.length === 0;
-    document.getElementById("noGoalsNote").hidden = data.goals.length > 0;
-    fillGoalSelect(document.getElementById("entryGoal"), "Choose a goal", "");
-    fillGoalSelect(document.getElementById("historyGoal"), "All goals", "all");
+
+    data.goals.forEach(
+        goal =>
+            list.append(
+                makeGoalCard(goal)
+            )
+    );
+
+    document.getElementById(
+        "progressEmpty"
+    ).hidden =
+        data.goals.length > 0;
+
+    document.getElementById(
+        "entryFields"
+    ).disabled =
+        data.goals.length === 0;
+
+    document.getElementById(
+        "noGoalsNote"
+    ).hidden =
+        data.goals.length > 0;
+
+    fillGoalSelect(
+        document.getElementById(
+            "entryGoal"
+        ),
+        "Choose a goal",
+        ""
+    );
+
+    fillGoalSelect(
+        document.getElementById(
+            "historyGoal"
+        ),
+        "All goals",
+        "all"
+    );
+
     updateUnitHelp();
+
     renderHistory();
 }
 
