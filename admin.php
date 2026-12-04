@@ -7,11 +7,9 @@ $current = user(true);
 $message = '';
 
 if (posted()) {
-
     csrf();
 
     try {
-
         $entity = choice(
             $_POST,
             'entity',
@@ -28,7 +26,6 @@ if (posted()) {
          * RESOURCE MANAGEMENT
          */
         if ($entity === 'resource') {
-
             $id = text(
                 $_POST,
                 'resource_id',
@@ -51,7 +48,6 @@ if (posted()) {
             }
 
             if ($action === 'delete') {
-
                 if ($id === '') {
                     throw new InvalidArgumentException(
                         'Choose a resource to delete.'
@@ -67,11 +63,9 @@ if (posted()) {
                 flash('Resource deleted.');
 
             } else {
-
                 $values = resource_values($_POST);
 
                 if ($id === '') {
-
                     sql(
                         'INSERT INTO resources
                         (
@@ -88,7 +82,6 @@ if (posted()) {
                     flash('Resource created.');
 
                 } else {
-
                     sql(
                         'UPDATE resources
                          SET title = ?,
@@ -111,7 +104,6 @@ if (posted()) {
          * USER MANAGEMENT
          */
         } else {
-
             $id = text(
                 $_POST,
                 'user_id',
@@ -123,7 +115,6 @@ if (posted()) {
              * DELETE USER
              */
             if ($action === 'delete') {
-
                 if ($id === '') {
                     throw new InvalidArgumentException(
                         'Choose a user to delete.'
@@ -171,7 +162,6 @@ if (posted()) {
              * CREATE / EDIT USER
              */
             } else {
-
                 $firstName = text(
                     $_POST,
                     'firstName',
@@ -228,7 +218,6 @@ if (posted()) {
                  * CREATE NEW USER
                  */
                 if ($id === '') {
-
                     if (
                         one(
                             'SELECT user_id
@@ -334,7 +323,6 @@ if (posted()) {
                  * EDIT EXISTING USER
                  */
                 } else {
-
                     $userId = number(
                         $_POST,
                         'user_id',
@@ -414,7 +402,6 @@ if (posted()) {
     } catch (
         InvalidArgumentException $error
     ) {
-
         $message =
             $error->getMessage();
 
@@ -423,7 +410,6 @@ if (posted()) {
     } catch (
         mysqli_sql_exception $error
     ) {
-
         if (
             $error->getCode() !== 1062
         ) {
@@ -441,9 +427,12 @@ if (posted()) {
 /*
  * LOAD ADMIN DATA
  */
-
 $editUser = null;
 $editResource = null;
+
+$users = [];
+$resources = [];
+$activityRecords = [];
 
 try {
 
@@ -455,7 +444,6 @@ try {
             $_GET['edit_user']
         )
     ) {
-
         $editUser = one(
             'SELECT
                 user_id,
@@ -492,7 +480,6 @@ try {
             $_GET['edit_resource']
         )
     ) {
-
         $editResource = one(
             'SELECT *
              FROM resources
@@ -518,7 +505,6 @@ try {
     /*
      * USER SEARCH
      */
-
     $where = [];
     $params = [];
 
@@ -530,7 +516,6 @@ try {
     );
 
     if ($keyword !== '') {
-
         $where[] =
             '(first_name LIKE ?
               OR last_name LIKE ?
@@ -554,7 +539,6 @@ try {
         ($_GET['role'] ?? '')
         !== ''
     ) {
-
         $where[] =
             'role = ?';
 
@@ -569,7 +553,6 @@ try {
     /*
      * USER SORTING
      */
-
     $userSort = text(
         $_GET,
         'user-sort',
@@ -597,9 +580,9 @@ try {
 
         'updated' =>
             'updated_at DESC'
+
     ][$userSort]
         ?? 'username ASC';
-
 
     $users = rows(
         'SELECT
@@ -632,7 +615,6 @@ try {
     /*
      * RESOURCE SEARCH + SORTING
      */
-
     $resourceSort = text(
         $_GET,
         'resource-sort',
@@ -675,15 +657,136 @@ try {
             $resourceSource
         );
 
+
+    /*
+     * ADMIN USER ACTIVITY / CHECK-IN LIST
+     */
+    $activityWhere = [];
+    $activityParams = [];
+
+    $activityKeyword = text(
+        $_GET,
+        'activity-keyword',
+        500,
+        false
+    );
+
+    if ($activityKeyword !== '') {
+        $activityWhere[] =
+            '(u.first_name LIKE ?
+              OR u.last_name LIKE ?
+              OR u.username LIKE ?)';
+
+        $activitySearch =
+            '%' .
+            $activityKeyword .
+            '%';
+
+        $activityParams = [
+            $activitySearch,
+            $activitySearch,
+            $activitySearch
+        ];
+    }
+
+    if (
+        ($_GET['activity-earliest'] ?? '')
+        !== ''
+    ) {
+        $activityWhere[] =
+            'dc.checkin_date >= ?';
+
+        $activityParams[] =
+            date_value(
+                $_GET,
+                'activity-earliest'
+            );
+    }
+
+    if (
+        ($_GET['activity-latest'] ?? '')
+        !== ''
+    ) {
+        $activityWhere[] =
+            'dc.checkin_date <= ?';
+
+        $activityParams[] =
+            date_value(
+                $_GET,
+                'activity-latest'
+            );
+    }
+
+    $activitySort = text(
+        $_GET,
+        'activity-sort',
+        20,
+        false
+    );
+
+    $activityOrder = [
+        'oldest' =>
+            'dc.checkin_date ASC,
+             dc.checkin_id ASC',
+
+        'mood' =>
+            'dc.mood_rating DESC,
+             dc.checkin_date DESC',
+
+        'craving' =>
+            'dc.craving_rating DESC,
+             dc.checkin_date DESC',
+
+        'updated' =>
+            'dc.updated_at DESC,
+             dc.checkin_date DESC'
+
+    ][$activitySort]
+        ??
+        'dc.checkin_date DESC,
+         dc.checkin_id DESC';
+
+    $activityRecords = rows(
+        'SELECT
+            dc.checkin_id,
+            dc.checkin_date,
+            dc.mood_rating,
+            dc.craving_rating,
+            dc.behavior_occurred,
+            dc.created_at,
+            dc.updated_at,
+            u.user_id,
+            u.first_name,
+            u.last_name,
+            u.username
+         FROM daily_checkins dc
+         JOIN users u
+           ON u.user_id = dc.user_id'
+        .
+        (
+            $activityWhere
+                ? ' WHERE '
+                    . implode(
+                        ' AND ',
+                        $activityWhere
+                    )
+                : ''
+        )
+        .
+        ' ORDER BY '
+        . $activityOrder,
+        $activityParams
+    );
+
 } catch (
     InvalidArgumentException $error
 ) {
-
     $message =
         $error->getMessage();
 
     $users = [];
     $resources = [];
+    $activityRecords = [];
 
     http_response_code(422);
 }
@@ -692,7 +795,6 @@ try {
 /*
  * PAGE
  */
-
 head(
     'Admin Dashboard',
     'admin'
@@ -706,7 +808,6 @@ error_message(
 /*
  * SUMMARY
  */
-
 echo '
 <div class="database-grid">
 ';
@@ -726,7 +827,6 @@ foreach (
     $counts as
     $table => $label
 ) {
-
     $total = one(
         "SELECT COUNT(*) AS total
          FROM `$table`"
@@ -755,7 +855,6 @@ echo '
 /*
  * CREATE USER
  */
-
 echo '
 <h2>
     Add User
@@ -766,7 +865,6 @@ echo '
     action="admin.php"
     class="database-panel"
 >
-
 '
 . token()
 . '
@@ -872,7 +970,6 @@ echo '
 /*
  * USER SEARCH
  */
-
 echo '
 <h2 id="users">
     Manage Users
@@ -973,9 +1070,7 @@ echo '
 /*
  * EDIT USER
  */
-
 if ($editUser) {
-
     echo '
     <form
         method="POST"
@@ -1077,7 +1172,6 @@ if ($editUser) {
 /*
  * USER TABLE
  */
-
 echo '
 <div class="database-table-wrap">
 
@@ -1100,8 +1194,9 @@ echo '
 <tbody>
 ';
 
-foreach ($users as $r) {
-
+foreach (
+    $users as $r
+) {
     echo '
     <tr>
 
@@ -1150,7 +1245,6 @@ foreach ($users as $r) {
         (int) $r['user_id'] !==
         (int) $current['user_id']
     ) {
-
         echo '
         <a
             href="admin.php?edit_user='
@@ -1205,7 +1299,6 @@ foreach ($users as $r) {
         ';
 
     } else {
-
         echo '
         Current account
         ';
@@ -1228,9 +1321,223 @@ echo '
 
 
 /*
+ * USER ACTIVITY / CHECK-INS
+ */
+echo '
+<h2 id="activity">
+    User Activity / Check-Ins
+</h2>
+
+<p>
+    View, search, and sort user check-in activity.
+    Recovery records are read-only on this admin page.
+</p>
+
+<form
+    method="GET"
+    action="admin.php#activity"
+    class="database-panel database-grid"
+>
+';
+
+input(
+    'activity-keyword',
+    'Name or username',
+    is_string(
+        $_GET['activity-keyword']
+        ?? ''
+    )
+        ? (
+            $_GET['activity-keyword']
+            ?? ''
+        )
+        : ''
+);
+
+input(
+    'activity-earliest',
+    'Earliest Check-In Date',
+    is_string(
+        $_GET['activity-earliest']
+        ?? ''
+    )
+        ? (
+            $_GET['activity-earliest']
+            ?? ''
+        )
+        : '',
+    'date'
+);
+
+input(
+    'activity-latest',
+    'Latest Check-In Date',
+    is_string(
+        $_GET['activity-latest']
+        ?? ''
+    )
+        ? (
+            $_GET['activity-latest']
+            ?? ''
+        )
+        : '',
+    'date'
+);
+
+select(
+    'activity-sort',
+    'Sort activity by',
+    [
+        'newest' =>
+            'Newest Check-In',
+
+        'oldest' =>
+            'Oldest Check-In',
+
+        'mood' =>
+            'Highest Mood',
+
+        'craving' =>
+            'Highest Craving',
+
+        'updated' =>
+            'Recently Updated'
+    ],
+    is_string(
+        $_GET['activity-sort']
+        ?? ''
+    )
+        ? (
+            $_GET['activity-sort']
+            ?? ''
+        )
+        : 'newest'
+);
+
+echo '
+<div>
+
+    <button class="btn">
+        Search / Sort
+    </button>
+
+    <a href="admin.php#activity">
+        Reset
+    </a>
+
+</div>
+
+</form>
+
+<div class="database-table-wrap">
+
+<table>
+
+<thead>
+
+<tr>
+    <th>User</th>
+    <th>Username</th>
+    <th>Check-In Date</th>
+    <th>Mood</th>
+    <th>Craving</th>
+    <th>Behavior</th>
+    <th>Created</th>
+    <th>Updated</th>
+</tr>
+
+</thead>
+
+<tbody>
+';
+
+foreach (
+    $activityRecords as $activity
+) {
+    $behavior =
+        (int) $activity['behavior_occurred'] === 1
+            ? 'Yes'
+            : 'No';
+
+    echo '
+    <tr>
+
+        <td>'
+        . h(
+            $activity['first_name']
+            . ' '
+            . $activity['last_name']
+        )
+        . '</td>
+
+        <td>'
+        . h(
+            $activity['username']
+        )
+        . '</td>
+
+        <td>'
+        . h(
+            $activity['checkin_date']
+        )
+        . '</td>
+
+        <td>'
+        . h(
+            $activity['mood_rating']
+        )
+        . '/5</td>
+
+        <td>'
+        . h(
+            $activity['craving_rating']
+        )
+        . '/5</td>
+
+        <td>'
+        . h(
+            $behavior
+        )
+        . '</td>
+
+        <td>'
+        . h(
+            $activity['created_at']
+        )
+        . '</td>
+
+        <td>'
+        . h(
+            $activity['updated_at']
+        )
+        . '</td>
+
+    </tr>
+    ';
+}
+
+echo '
+</tbody>
+
+</table>
+
+</div>
+';
+
+if (
+    !$activityRecords
+) {
+    echo '
+    <p>
+        No matching check-in activity.
+    </p>
+    ';
+}
+
+
+/*
  * RESOURCE MANAGEMENT
  */
-
 echo '
 <h2 id="resources">
     Manage Resources
@@ -1241,7 +1548,6 @@ echo '
     action="admin.php"
     class="database-panel"
 >
-
 '
 . token()
 . '
@@ -1336,9 +1642,8 @@ echo '
 
 
 /*
- * RESOURCE SEARCH AND SORT
+ * RESOURCE SEARCH + SORT
  */
-
 echo '
 <form
     method="GET"
