@@ -80,6 +80,25 @@ $triggers = rows(
 );
 
 
+/*
+ * RECOVERY PROFILE
+ */
+$recoveryType =
+    $current['recovery_type']
+    ?? null;
+
+$recoveryStartDate =
+    $current['recovery_start_date']
+    ?? null;
+
+$recoveryGoal =
+    $current['recovery_goal']
+    ?? null;
+
+
+/*
+ * PAGE HEADER
+ */
 head(
     'Welcome Back, ' . $current['first_name'],
     'dashboard'
@@ -128,6 +147,99 @@ echo '
 
 
 /*
+ * RECOVERY PROFILE
+ */
+if (
+    $recoveryType ||
+    $recoveryStartDate ||
+    $recoveryGoal
+) {
+
+    echo '
+    <section class="database-panel">
+
+        <h2>
+            Your Recovery Profile
+        </h2>
+    ';
+
+    if ($recoveryType) {
+
+        echo '
+        <p>
+            <strong>
+                Working on:
+            </strong>
+
+            '
+            . h($recoveryType)
+            . '
+        </p>
+        ';
+    }
+
+    if ($recoveryGoal) {
+
+        echo '
+        <p>
+            <strong>
+                Recovery goal:
+            </strong>
+
+            '
+            . h($recoveryGoal)
+            . '
+        </p>
+        ';
+    }
+
+    if ($recoveryStartDate) {
+
+        $start =
+            new DateTimeImmutable(
+                $recoveryStartDate
+            );
+
+        $today =
+            new DateTimeImmutable(
+                date('Y-m-d')
+            );
+
+        $days =
+            $start <= $today
+                ? $start->diff($today)->days
+                : 0;
+
+        echo '
+        <p>
+            <strong>
+                Recovery start date:
+            </strong>
+
+            '
+            . h($recoveryStartDate)
+            . '
+        </p>
+
+        <p>
+            <strong>
+                Days since start:
+            </strong>
+
+            '
+            . h($days)
+            . '
+        </p>
+        ';
+    }
+
+    echo '
+    </section>
+    ';
+}
+
+
+/*
  * RECOVERY OVERVIEW
  */
 echo '
@@ -165,6 +277,7 @@ echo '
 ';
 
 $actions = [
+
     'checkin' => [
         'Daily Check-In',
         'Record your mood, cravings, behavior, and how your day is going.',
@@ -294,17 +407,20 @@ if (!$goals) {
         if (
             $goal['completed_at']
         ) {
-            $status =
-                'Completed';
+
+            $status = 'Completed';
 
         } elseif (
+            $goal['target_date'] &&
             $goal['target_date'] <
             date('Y-m-d')
         ) {
+
             $status =
                 'Past Target Date';
 
         } else {
+
             $status =
                 'In Progress';
         }
@@ -348,14 +464,21 @@ if (!$goals) {
                 . h($percent)
                 . '% complete
             </p>
+        ';
 
+        if ($goal['target_date']) {
+
+            echo '
             <p>
                 Target date:
                 '
                 . h($goal['target_date'])
                 . '
             </p>
+            ';
+        }
 
+        echo '
             <a
                 href="progress.php?goal='
                 . h($goal['goal_id'])
@@ -414,21 +537,21 @@ if (!$checkins) {
     echo '
     <div class="database-table-wrap">
 
-    <table>
+        <table>
 
-        <thead>
+            <thead>
 
-            <tr>
-                <th>Date</th>
-                <th>Mood</th>
-                <th>Craving</th>
-                <th>Behavior</th>
-                <th>Last Updated</th>
-            </tr>
+                <tr>
+                    <th>Date</th>
+                    <th>Mood</th>
+                    <th>Craving</th>
+                    <th>Behavior</th>
+                    <th>Last Updated</th>
+                </tr>
 
-        </thead>
+            </thead>
 
-        <tbody>
+            <tbody>
     ';
 
     foreach (
@@ -443,52 +566,52 @@ if (!$checkins) {
                 : 'No';
 
         echo '
-        <tr>
+                <tr>
 
-            <td>'
-            . h(
-                $record[
-                    'checkin_date'
-                ]
-            )
-            . '</td>
+                    <td>'
+                    . h(
+                        $record[
+                            'checkin_date'
+                        ]
+                    )
+                    . '</td>
 
-            <td>'
-            . h(
-                $record[
-                    'mood_rating'
-                ]
-            )
-            . '/5</td>
+                    <td>'
+                    . h(
+                        $record[
+                            'mood_rating'
+                        ]
+                    )
+                    . '/5</td>
 
-            <td>'
-            . h(
-                $record[
-                    'craving_rating'
-                ]
-            )
-            . '/5</td>
+                    <td>'
+                    . h(
+                        $record[
+                            'craving_rating'
+                        ]
+                    )
+                    . '/5</td>
 
-            <td>'
-            . h($behavior)
-            . '</td>
+                    <td>'
+                    . h($behavior)
+                    . '</td>
 
-            <td>'
-            . h(
-                $record[
-                    'updated_at'
-                ]
-            )
-            . '</td>
+                    <td>'
+                    . h(
+                        $record[
+                            'updated_at'
+                        ]
+                    )
+                    . '</td>
 
-        </tr>
+                </tr>
         ';
     }
 
     echo '
-        </tbody>
+            </tbody>
 
-    </table>
+        </table>
 
     </div>
 
