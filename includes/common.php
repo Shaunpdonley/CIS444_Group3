@@ -92,14 +92,17 @@ function user(
     ) {
         $current = one(
             'SELECT
-                user_id,
-                first_name,
-                last_name,
-                username,
-                email,
-                role
-             FROM users
-             WHERE user_id = ?',
+    user_id,
+    first_name,
+    last_name,
+    username,
+    email,
+    role,
+    recovery_type,
+    recovery_start_date,
+    recovery_goal
+FROM users
+WHERE user_id = ?',
             [
                 $_SESSION['user_id']
             ]
