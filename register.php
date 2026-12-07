@@ -2,7 +2,38 @@
 
 require __DIR__ . '/includes/common.php';
 
+if (!empty($_SESSION['user_id'])) {
+    redirect('dashboard.php');
+}
+
 $message = '';
+
+$firstName = '';
+$lastName = '';
+$email = '';
+$username = '';
+
+$recoveryType = '';
+$recoveryStartDate = '';
+$recoveryGoal = '';
+
+$recoveryTypes = [
+    'Alcohol',
+    'Nicotine',
+    'Opioids',
+    'Stimulants',
+    'Cannabis',
+    'Gambling',
+    'Other',
+    'Prefer not to say'
+];
+
+$recoveryGoals = [
+    'Abstinence',
+    'Reduction',
+    'Maintaining recovery',
+    'Prefer not to say'
+];
 
 if (posted()) {
 
@@ -30,17 +61,9 @@ if (posted()) {
 
         $username = text(
             $_POST,
-            'newUsername',
+            'username',
             50
         );
-
-        $password =
-            $_POST['newPassword']
-            ?? '';
-
-        $confirmPassword =
-            $_POST['confirmPassword']
-            ?? '';
 
         if (
             !filter_var(
@@ -49,7 +72,7 @@ if (posted()) {
             )
         ) {
             throw new InvalidArgumentException(
-                'Please enter a valid email address.'
+                'Enter a valid email address.'
             );
         }
 
@@ -64,13 +87,101 @@ if (posted()) {
             );
         }
 
+
+        /*
+         * RECOVERY PROFILE
+         */
+
+        $recoveryType = text(
+            $_POST,
+            'recoveryType',
+            50,
+            false
+        );
+
         if (
-            !is_string($password) ||
-            strpos($password, "\0") !== false ||
-            !preg_match('//u', $password)
+            $recoveryType !== '' &&
+            !in_array(
+                $recoveryType,
+                $recoveryTypes,
+                true
+            )
         ) {
             throw new InvalidArgumentException(
-                'Please enter a valid password.'
+                'Choose a valid recovery type.'
+            );
+        }
+
+
+        $recoveryStartDate = text(
+            $_POST,
+            'recoveryStartDate',
+            10,
+            false
+        );
+
+        if ($recoveryStartDate !== '') {
+
+            if (
+                !valid_date(
+                    $recoveryStartDate
+                ) ||
+                $recoveryStartDate >
+                    date('Y-m-d')
+            ) {
+                throw new InvalidArgumentException(
+                    'Recovery start date must be today or an earlier valid date.'
+                );
+            }
+        }
+
+
+        $recoveryGoal = text(
+            $_POST,
+            'recoveryGoal',
+            30,
+            false
+        );
+
+        if (
+            $recoveryGoal !== '' &&
+            !in_array(
+                $recoveryGoal,
+                $recoveryGoals,
+                true
+            )
+        ) {
+            throw new InvalidArgumentException(
+                'Choose a valid recovery goal.'
+            );
+        }
+
+
+        /*
+         * PASSWORD
+         */
+
+        $password =
+            $_POST['password']
+            ?? '';
+
+        $confirmPassword =
+            $_POST['confirmPassword']
+            ?? '';
+
+        if (
+            !is_string($password) ||
+            strpos(
+                $password,
+                "\0"
+            ) !== false ||
+            !preg_match(
+                '//u',
+                $password
+            )
+        ) {
+            throw new InvalidArgumentException(
+                'Enter a valid password.'
             );
         }
 
@@ -89,18 +200,26 @@ if (posted()) {
             strlen($password) > 72
         ) {
             throw new InvalidArgumentException(
-                'That password is too long. Please try a shorter one.'
+                'That password is too long.'
             );
         }
 
         if (
-            !is_string($confirmPassword) ||
-            $password !== $confirmPassword
+            !is_string(
+                $confirmPassword
+            ) ||
+            $password !==
+            $confirmPassword
         ) {
             throw new InvalidArgumentException(
                 'Passwords do not match.'
             );
         }
+
+
+        /*
+         * UNIQUE ACCOUNT CHECK
+         */
 
         if (
             one(
@@ -119,140 +238,202 @@ if (posted()) {
             );
         }
 
-        $hashedPassword =
+
+        /*
+         * CREATE ACCOUNT
+         */
+
+        $passwordHash =
             password_hash(
                 $password,
                 PASSWORD_DEFAULT
             );
 
-        try {
-
-            sql(
-                'INSERT INTO users
-                (
-                    first_name,
-                    last_name,
-                    email,
-                    username,
-                    password_hash
-                )
-                VALUES (?, ?, ?, ?, ?)',
-                [
-                    $firstName,
-                    $lastName,
-                    $email,
-                    $username,
-                    $hashedPassword
-                ]
-            );
-
-        } catch (mysqli_sql_exception $error) {
-
-            if (
-                $error->getCode() === 1062
-            ) {
-                throw new InvalidArgumentException(
-                    'That username or email is already in use.'
-                );
-            }
-
-            throw $error;
-        }
+        sql(
+            'INSERT INTO users
+            (
+                first_name,
+                last_name,
+                email,
+                username,
+                password_hash,
+                recovery_type,
+                recovery_start_date,
+                recovery_goal
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+            [
+                $firstName,
+                $lastName,
+                $email,
+                $username,
+                $passwordHash,
+                $recoveryType !== ''
+                    ? $recoveryType
+                    : null,
+                $recoveryStartDate !== ''
+                    ? $recoveryStartDate
+                    : null,
+                $recoveryGoal !== ''
+                    ? $recoveryGoal
+                    : null
+            ]
+        );
 
         flash(
-            'Account created. You can now log in.'
+            'Account created. Log in to continue.'
         );
 
-        redirect(
-            'login.php'
-        );
+        redirect('login.php');
 
-    } catch (InvalidArgumentException $error) {
+    } catch (
+        InvalidArgumentException $error
+    ) {
 
         $message =
             $error->getMessage();
 
         http_response_code(422);
+
+    } catch (
+        mysqli_sql_exception $error
+    ) {
+
+        if (
+            $error->getCode() !== 1062
+        ) {
+            throw $error;
+        }
+
+        $message =
+            'That username or email is already in use.';
+
+        http_response_code(422);
     }
 }
 
-head(
-    'Create Account'
-);
 
-error_message(
-    $message
-);
+head('Create Account');
+
+error_message($message);
 
 echo '
+<p>
+    Create your RecoveryTrack account.
+    Recovery profile questions are optional
+    and can help personalize your experience.
+</p>
+
 <form
-    id="registerForm"
-    action="register.php"
     method="POST"
+    action="register.php"
     class="database-panel"
 >
 '
-. token();
+. token()
+. '
+';
 
-$fields = [
-    'firstName' => [
-        'First Name',
-        'text',
-        100
-    ],
-
-    'lastName' => [
-        'Last Name',
-        'text',
-        100
-    ],
-
-    'email' => [
-        'Email',
-        'email',
-        100
-    ],
-
-    'newUsername' => [
-        'Username',
-        'text',
-        50
-    ]
-];
-
-foreach (
-    $fields as $id => $field
-) {
-
-    $value =
-        is_string(
-            $_POST[$id]
-            ?? ''
-        )
-            ? (
-                $_POST[$id]
-                ?? ''
-            )
-            : '';
-
-    input(
-        $id,
-        $field[0],
-        $value,
-        $field[1],
-        'required maxlength="'
-        . $field[2]
-        . '"'
-    );
-}
 
 input(
-    'newPassword',
+    'firstName',
+    'First Name',
+    $firstName,
+    'text',
+    'required maxlength="100" autocomplete="given-name"'
+);
+
+
+input(
+    'lastName',
+    'Last Name',
+    $lastName,
+    'text',
+    'required maxlength="100" autocomplete="family-name"'
+);
+
+
+input(
+    'email',
+    'Email',
+    $email,
+    'email',
+    'required maxlength="100" autocomplete="email"'
+);
+
+
+input(
+    'username',
+    'Username',
+    $username,
+    'text',
+    'required minlength="3" maxlength="50" autocomplete="username"'
+);
+
+
+echo '
+<hr>
+
+<h2>
+    Recovery Profile
+</h2>
+
+<p>
+    These questions are optional.
+    You may choose not to disclose
+    recovery information.
+</p>
+';
+
+
+select(
+    'recoveryType',
+    'What are you working on in your recovery?',
+    array_combine(
+        $recoveryTypes,
+        $recoveryTypes
+    ),
+    $recoveryType
+);
+
+
+input(
+    'recoveryStartDate',
+    'Recovery Start Date (optional)',
+    $recoveryStartDate,
+    'date',
+    'max="' . h(date('Y-m-d')) . '"'
+);
+
+
+select(
+    'recoveryGoal',
+    'Recovery Goal',
+    array_combine(
+        $recoveryGoals,
+        $recoveryGoals
+    ),
+    $recoveryGoal
+);
+
+
+echo '
+<hr>
+
+<h2>
+    Account Security
+</h2>
+';
+
+
+input(
+    'password',
     'Password',
     '',
     'password',
     'required minlength="8" maxlength="72" autocomplete="new-password"'
 );
+
 
 input(
     'confirmPassword',
@@ -262,15 +443,11 @@ input(
     'required minlength="8" maxlength="72" autocomplete="new-password"'
 );
 
-echo '
-<p
-    id="registerMessage"
-    class="error-message"
-    role="alert"
-></p>
 
+echo '
 <p>
-    Use at least 8 characters for your password.
+    Passwords must contain at least
+    8 characters.
 </p>
 
 <button
@@ -280,14 +457,14 @@ echo '
     Create Account
 </button>
 
-</form>
-
 <p>
     Already have an account?
     <a href="login.php">
-        Log in
+        Log In
     </a>
 </p>
+
+</form>
 ';
 
 foot();
