@@ -3,17 +3,17 @@
 /**
  * RecoveryTrack database configuration.
  *
- * The defaults below match the CSUSM class database.
+ * The defaults below match the CSUSM Group 3 database.
  */
 
 $host = getenv('RECOVERYTRACK_DB_HOST')
     ?: 'localhost';
 
 $dbname = getenv('RECOVERYTRACK_DB_NAME')
-    ?: 'mitch225';
+    ?: 'Group3';
 
 $dbuser = getenv('RECOVERYTRACK_DB_USER')
-    ?: 'mitch225';
+    ?: 'Group3';
 
 $dbpassEnv = getenv('RECOVERYTRACK_DB_PASSWORD');
 
