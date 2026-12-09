@@ -17,7 +17,7 @@ function resource_values($source)
     $title = text(
         $source,
         'title',
-        200
+        100
     );
 
     $description = text(
