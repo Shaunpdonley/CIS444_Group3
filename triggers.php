@@ -271,6 +271,31 @@ try {
     http_response_code(422);
 }
 
+/*
+ * TRIGGERS RECORDED THROUGH DAILY CHECK-INS
+ *
+ * Daily Check-In trigger selections are stored separately
+ * from manually entered Trigger Tracker records.
+ */
+$checkinTriggers = rows(
+    'SELECT
+        ct.checkin_trigger_id,
+        ct.trigger_type,
+        dc.checkin_id,
+        dc.checkin_date,
+        dc.mood_rating,
+        dc.craving_rating,
+        dc.behavior_occurred
+     FROM checkin_triggers ct
+     INNER JOIN daily_checkins dc
+        ON dc.checkin_id = ct.checkin_id
+     WHERE dc.user_id = ?
+     ORDER BY
+        dc.checkin_date DESC,
+        ct.checkin_trigger_id DESC',
+    [$uid]
+);
+
 head(
     'Trigger Tracker',
     'triggers'
@@ -437,17 +462,17 @@ foreach ($records as $r) {
         . '</h3>
 
         <p>'
-. h($r['trigger_date'])
-. ' | '
-. h($r['category'])
-. ' | Craving: '
-. h($r['craving_level'])
-. '/5</p>
+        . h($r['trigger_date'])
+        . ' | '
+        . h($r['category'])
+        . ' | Craving: '
+        . h($r['craving_level'])
+        . '/5</p>
 
-<p>
-    Last updated:
-    ' . h($r['updated_at']) . '
-</p>
+        <p>
+            Last updated:
+            ' . h($r['updated_at']) . '
+        </p>
 
         <p class="database-notes">'
         . h($r['notes'])
@@ -498,7 +523,66 @@ foreach ($records as $r) {
 }
 
 if (!$records) {
-    echo '<p>No matching triggers.</p>';
+    echo '<p>No matching manually added triggers.</p>';
+}
+
+echo '
+<h2>Triggers from Daily Check-Ins</h2>
+
+<p>
+    These trigger categories were recorded while completing
+    Daily Check-Ins. To change one, edit the related check-in
+    from Recovery History.
+</p>
+';
+
+foreach ($checkinTriggers as $trigger) {
+
+    echo '
+    <article class="database-panel">
+
+        <h3>'
+        . h(ucfirst($trigger['trigger_type']))
+        . '</h3>
+
+        <p>'
+        . h($trigger['checkin_date'])
+        . ' | Mood: '
+        . h($trigger['mood_rating'])
+        . '/5 | Craving: '
+        . h($trigger['craving_rating'])
+        . '/5</p>
+
+        <p>
+            Behavior occurred:
+            '
+        . (
+            (int)$trigger['behavior_occurred'] === 1
+                ? 'Yes'
+                : 'No'
+        )
+        . '
+        </p>
+
+        <div class="database-actions">
+
+            <a
+                class="secondary-btn"
+                href="checkin.php?edit='
+                . h($trigger['checkin_id'])
+                . '"
+            >
+                Edit Check-In
+            </a>
+
+        </div>
+
+    </article>
+    ';
+}
+
+if (!$checkinTriggers) {
+    echo '<p>No Daily Check-In triggers recorded yet.</p>';
 }
 
 foot();
