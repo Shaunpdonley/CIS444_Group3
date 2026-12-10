@@ -18,7 +18,7 @@ function resource_search($source, $categoryKey='category')
     if($keyword!==''){$where[]='(title LIKE ? OR description LIKE ?)';$params[]='%'.$keyword.'%';$params[]='%'.$keyword.'%';}
     if(($source[$categoryKey]??'')!==''){$where[]='category=?';$params[]=choice($source,$categoryKey,resource_categories());}
     $sort=text($source,'sort',20,false);
-    $order=['title'=>'title ASC','category'=>'category ASC,title ASC','newest'=>'resource_id DESC'][$sort]??'title ASC';
+    $order=['title'=>'title ASC,resource_id ASC','title-desc'=>'title DESC,resource_id ASC','category'=>'category ASC,title ASC,resource_id ASC','newest'=>'resource_id DESC'][$sort]??'title ASC,resource_id ASC';
     return rows('SELECT * FROM resources'.($where?' WHERE '.implode(' AND ',$where):'').' ORDER BY '.$order,$params);
 }
 function resource_cards($records,$admin=false)

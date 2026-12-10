@@ -2,6 +2,8 @@
 require_once __DIR__ . '/db.php';
 date_default_timezone_set(getenv('RECOVERYTRACK_TIMEZONE') ?: 'America/Los_Angeles');
 if (session_status() !== PHP_SESSION_ACTIVE) {
+    // Multiple RecoveryTrack installations can share a hostname.
+    session_name('RecoveryTrack' . substr(hash('sha256', dirname(__DIR__)), 0, 16));
     session_start(['use_strict_mode' => true, 'cookie_httponly' => true,
         'cookie_samesite' => 'Lax', 'cookie_secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off']);
 }
@@ -55,6 +57,30 @@ function choice($source, $key, $allowed)
     $value = text($source, $key, 100);
     if (!in_array($value, $allowed, true)) throw new InvalidArgumentException('Please choose a valid ' . $key . '.');
     return $value;
+}
+function account_details($source, $usernameField = 'username')
+{
+    $firstName = text($source, 'firstName', 100);
+    $lastName = text($source, 'lastName', 100);
+    $email = text($source, 'email', 255);
+    $username = text($source, $usernameField, 100);
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) throw new InvalidArgumentException('Please enter a valid email address.');
+    if (!preg_match('/^[A-Za-z0-9_.-]{3,100}$/', $username)) throw new InvalidArgumentException('Use 3 to 100 letters, numbers, dots, underscores, or hyphens for the username.');
+    return [$firstName, $lastName, $email, $username];
+}
+function new_account_password($source)
+{
+    $password = $source['newPassword'] ?? '';
+    $confirmPassword = $source['confirmPassword'] ?? '';
+    if (!is_string($password) || strpos($password, "\0") !== false || !preg_match('//u', $password)) throw new InvalidArgumentException('Please enter a valid password.');
+    if (preg_match_all('/./us', $password) < 8) throw new InvalidArgumentException('Use at least 8 characters for your password.');
+    if (strlen($password) > 72) throw new InvalidArgumentException('That password is too long. Please try a shorter one.');
+    if (!is_string($confirmPassword) || $password !== $confirmPassword) throw new InvalidArgumentException('Passwords do not match.');
+    return $password;
+}
+function checkin_trigger_categories()
+{
+    return ['person', 'place', 'thing', 'event', 'stress', 'boredom'];
 }
 function valid_date($value)
 {
