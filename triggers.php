@@ -35,7 +35,7 @@ try {
     if (($_GET['search-category']??'')!=='') {$where[]='category=?';$params[]=choice($_GET,'search-category',$categories);}
     if (($_GET['search-date']??'')!=='') {$where[]='date=?';$params[]=date_value($_GET,'search-date');}
     $sort=text($_GET,'sort',20,false);
-    $order=['oldest'=>'date ASC,trigger_id ASC','craving'=>'craving_level DESC,date DESC'][$sort]??'date DESC,trigger_id DESC';
+    $order=['oldest'=>'date ASC,trigger_id ASC','craving'=>'craving_level DESC,date DESC,trigger_id DESC','category'=>'category ASC,date DESC,trigger_id DESC'][$sort]??'date DESC,trigger_id DESC';
     $records=rows('SELECT * FROM triggers WHERE '.implode(' AND ',$where).' ORDER BY '.$order,$params);
 } catch (InvalidArgumentException $error) {$message=$error->getMessage();$records=[];http_response_code(422);}
 head('Trigger Tracker','triggers');error_message($message);
@@ -49,7 +49,7 @@ echo '<button class="btn">'.($record['trigger_id']?'Save Changes':'Add Trigger')
 input('keyword','Keyword',is_string($_GET['keyword']??'')?($_GET['keyword']??''):'');
 select('search-category','Category',options($categories),is_string($_GET['search-category']??'')?($_GET['search-category']??''):'');
 input('search-date','Date',is_string($_GET['search-date']??'')?($_GET['search-date']??''):'','date');
-select('sort','Sort by',['newest'=>'Newest first','oldest'=>'Oldest first','craving'=>'Highest craving'],is_string($_GET['sort']??'')?($_GET['sort']??''):'newest');
+select('sort','Sort by',['newest'=>'Newest first','oldest'=>'Oldest first','craving'=>'Highest craving','category'=>'Category'],is_string($_GET['sort']??'')?($_GET['sort']??''):'newest');
 echo '<div><button class="btn">Search</button> <a href="triggers.php">Reset</a></div></form><h2>Saved Triggers</h2>';
 foreach($records as $r){
  echo '<article class="database-panel"><h3>'.h($r['description']).'</h3><p>'.h($r['date']).' | '.h($r['category']).' | Craving: '.h($r['craving_level']).'/5</p><p class="database-notes">'.h($r['notes']).'</p><div class="database-actions"><a class="secondary-btn" href="triggers.php?edit='.h($r['trigger_id']).'">Edit</a><form method="POST" data-confirm="Delete this trigger?">'.token().'<input type="hidden" name="action" value="delete"><input type="hidden" name="trigger_id" value="'.h($r['trigger_id']).'"><button class="btn danger">Delete</button></form></div></article>';
