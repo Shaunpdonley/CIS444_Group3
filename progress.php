@@ -107,7 +107,7 @@ $current = user();
                     <div class="filters panel">
                         <div class="form-group search-field"><label for="historySearch">Search updates</label><input type="search" id="historySearch" placeholder="Search by goal name or notes"></div>
                         <div class="form-group search-field"><label for="historyGoal">Filter by goal</label><select id="historyGoal"><option value="all">All goals</option></select></div>
-                        <div class="form-group"><label for="historySort">Sort by</label><select id="historySort"><option value="newest">Newest date first</option><option value="oldest">Oldest date first</option></select></div>
+                        <div class="form-group"><label for="historySort">Sort by</label><select id="historySort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></div>
                     </div>
                     <div id="entryList" class="card-list"></div>
                     <p id="historyEmpty" class="empty-state panel">No updates yet. Use the form to record your progress.</p>
