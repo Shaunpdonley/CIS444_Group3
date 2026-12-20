@@ -1,4 +1,4 @@
-# RecoveryTrack
+# RecoveryTrack 
 
 RecoveryTrack is a PHP and MySQL web app for tracking daily habits during recovery. Users can record check-ins, review triggers, set goals and track progress. Administrators can manage accounts and the support directory and view daily activity totals.
 
