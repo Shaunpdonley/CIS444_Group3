@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS users (
  password VARCHAR(255) NOT NULL,
  role ENUM('user','admin') NOT NULL DEFAULT 'user',
  date_created TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ updated_at DATETIME(6) NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP(6),
  PRIMARY KEY(user_id), UNIQUE KEY users_username(username), UNIQUE KEY users_email(email)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS checkins (
@@ -18,6 +19,8 @@ CREATE TABLE IF NOT EXISTS checkins (
  behavior_occurred ENUM('yes','no') NOT NULL,
  trigger_categories VARCHAR(255) NOT NULL DEFAULT '',
  notes TEXT NOT NULL,
+ created_at DATETIME(6) NULL DEFAULT CURRENT_TIMESTAMP(6),
+ updated_at DATETIME(6) NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP(6),
  PRIMARY KEY(checkin_id), UNIQUE KEY user_checkin_date(user_id,date),
  FOREIGN KEY(user_id) REFERENCES users(user_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -29,6 +32,8 @@ CREATE TABLE IF NOT EXISTS triggers (
  craving_level TINYINT NOT NULL,
  date DATE NOT NULL,
  notes TEXT NOT NULL,
+ created_at DATETIME(6) NULL DEFAULT CURRENT_TIMESTAMP(6),
+ updated_at DATETIME(6) NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP(6),
  PRIMARY KEY(trigger_id), KEY user_trigger_date(user_id,date),
  FOREIGN KEY(user_id) REFERENCES users(user_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -42,6 +47,8 @@ CREATE TABLE IF NOT EXISTS goals (
  target_date DATE NOT NULL,
  description VARCHAR(500) NOT NULL DEFAULT '',
  created_at BIGINT NOT NULL,
+ updated_at DATETIME(6) NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP(6),
+ completed_at DATETIME(6) NULL DEFAULT NULL,
  sample TINYINT NOT NULL DEFAULT 0,
  PRIMARY KEY(goal_id), KEY user_goal_date(user_id,target_date),
  FOREIGN KEY(user_id) REFERENCES users(user_id) ON DELETE CASCADE
@@ -53,6 +60,7 @@ CREATE TABLE IF NOT EXISTS goal_progress (
  date DATE NOT NULL,
  notes VARCHAR(500) NOT NULL DEFAULT '',
  created_at BIGINT NOT NULL,
+ updated_at DATETIME(6) NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP(6),
  PRIMARY KEY(entry_id), KEY goal_entry_date(goal_id,date),
  FOREIGN KEY(goal_id) REFERENCES goals(goal_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -63,5 +71,7 @@ CREATE TABLE IF NOT EXISTS resources (
  category VARCHAR(30) NOT NULL,
  link VARCHAR(1000) NOT NULL DEFAULT '',
  phone VARCHAR(60) NOT NULL DEFAULT '',
+ created_at DATETIME(6) NULL DEFAULT CURRENT_TIMESTAMP(6),
+ updated_at DATETIME(6) NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP(6),
  PRIMARY KEY(resource_id), KEY resource_category(category)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

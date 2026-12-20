@@ -1,5 +1,5 @@
 <?php
-require __DIR__ . '/includes/common.php';
+require dirname(__DIR__) . '/includes/common.php';
 if (posted()) {
     csrf();
     $_SESSION = [];

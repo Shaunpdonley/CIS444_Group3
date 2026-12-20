@@ -1,5 +1,5 @@
 <?php
-require __DIR__.'/includes/common.php';require __DIR__.'/includes/summary.php';
+require dirname(__DIR__) . '/includes/common.php';require dirname(__DIR__) . '/includes/summary.php';
 $current=user();$uid=$current['user_id'];
 head('Welcome Back, '.$current['first_name'],'dashboard');
 echo '<p>Here is an overview of your recovery progress.</p>';

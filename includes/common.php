@@ -1,13 +1,18 @@
 <?php
+// Keep internal paths and database diagnostics out of web responses.
+ini_set('display_errors', '0');
 require_once __DIR__ . '/db.php';
 date_default_timezone_set(getenv('RECOVERYTRACK_TIMEZONE') ?: 'America/Los_Angeles');
 if (session_status() !== PHP_SESSION_ACTIVE) {
+    // Multiple RecoveryTrack installations can share a hostname.
+    session_name('RecoveryTrack' . substr(hash('sha256', dirname(__DIR__)), 0, 16));
     session_start(['use_strict_mode' => true, 'cookie_httponly' => true,
         'cookie_samesite' => 'Lax', 'cookie_secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off']);
 }
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
-header('Referrer-Policy: same-origin');
+header('Referrer-Policy: no-referrer');
+header("Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
 if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(32));
 
 function h($value) { return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8'); }
@@ -36,6 +41,21 @@ function user($admin = false, $json = false)
     return $current;
 }
 function posted() { return $_SERVER['REQUEST_METHOD'] === 'POST'; }
+// Searches have their own form so they cannot trigger a save or deletion.
+function search_posted()
+{
+    return posted() && ($_POST['_search'] ?? '') === '1';
+}
+function search_filters()
+{
+    if (!search_posted()) return [];
+    csrf();
+    return $_POST;
+}
+function search_fields()
+{
+    return token() . '<input type="hidden" name="_search" value="1">';
+}
 function text($source, $key, $max, $required = true)
 {
     $value = $source[$key] ?? '';
@@ -55,6 +75,30 @@ function choice($source, $key, $allowed)
     $value = text($source, $key, 100);
     if (!in_array($value, $allowed, true)) throw new InvalidArgumentException('Please choose a valid ' . $key . '.');
     return $value;
+}
+function account_details($source, $usernameField = 'username')
+{
+    $firstName = text($source, 'firstName', 100);
+    $lastName = text($source, 'lastName', 100);
+    $email = text($source, 'email', 255);
+    $username = text($source, $usernameField, 100);
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) throw new InvalidArgumentException('Please enter a valid email address.');
+    if (!preg_match('/^[A-Za-z0-9_.-]{3,100}$/', $username)) throw new InvalidArgumentException('Use 3 to 100 letters, numbers, dots, underscores, or hyphens for the username.');
+    return [$firstName, $lastName, $email, $username];
+}
+function new_account_password($source)
+{
+    $password = $source['newPassword'] ?? '';
+    $confirmPassword = $source['confirmPassword'] ?? '';
+    if (!is_string($password) || strpos($password, "\0") !== false || !preg_match('//u', $password)) throw new InvalidArgumentException('Please enter a valid password.');
+    if (preg_match_all('/./us', $password) < 8) throw new InvalidArgumentException('Use at least 8 characters for your password.');
+    if (strlen($password) > 72) throw new InvalidArgumentException('That password is too long. Please try a shorter one.');
+    if (!is_string($confirmPassword) || $password !== $confirmPassword) throw new InvalidArgumentException('Passwords do not match.');
+    return $password;
+}
+function checkin_trigger_categories()
+{
+    return ['person', 'place', 'thing', 'event', 'stress', 'boredom'];
 }
 function valid_date($value)
 {
@@ -108,7 +152,8 @@ function owned($table, $key, $id, $uid)
     return $row;
 }
 set_exception_handler(function ($error) {
-    error_log('RecoveryTrack: ' . $error->getMessage());
+    // Database error messages can include emails, names or other submitted values.
+    error_log('RecoveryTrack: ' . get_class($error) . ' (' . (int) $error->getCode() . ')');
     http_response_code(503);
     if (basename($_SERVER['SCRIPT_NAME'] ?? '') === 'goals-data.php') {
         header('Content-Type: application/json'); echo json_encode(['error' => 'The database is unavailable. Please check setup and try again.']);

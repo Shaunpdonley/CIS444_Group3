@@ -1,6 +1,6 @@
 <?php
-require __DIR__ . '/includes/common.php';
-require __DIR__ . '/includes/summary.php';
+require dirname(__DIR__) . '/includes/common.php';
+require dirname(__DIR__) . '/includes/summary.php';
 $current = user();
 ?>
 <!DOCTYPE html>
@@ -26,6 +26,7 @@ $current = user();
             <li><a href="triggers.html">Triggers</a></li>
             <li><a href="progress.html" aria-current="page">Progress</a></li>
             <li><a href="resources.html">Resources</a></li>
+            <?php if ($current['role'] === 'admin'): ?><li><a href="admin.php">Admin</a></li><?php endif; ?>
             <li><a href="logout.php">Logout</a></li>
         </ul>
     </nav>
@@ -59,7 +60,7 @@ $current = user();
                     <p>Add the amount you completed this time.</p>
                 </div>
                 <p id="noGoalsNote" class="field-help">Add a goal on the <a href="goals.html">Goals page</a> before recording progress.</p>
-                <form id="entryForm">
+                <form method="post" id="entryForm">
                     <input type="hidden" id="entryId" name="entry_id">
                     <fieldset id="entryFields" class="plain-fieldset" disabled>
                         <legend class="visually-hidden">Progress update details</legend>
@@ -104,8 +105,9 @@ $current = user();
                 <section class="updates-section" aria-labelledby="updatesTitle">
                     <div class="list-heading"><div><h2 id="updatesTitle">Progress History</h2><p id="entryCount" class="muted" aria-live="polite">0 updates</p></div></div>
                     <div class="filters panel">
+                        <div class="form-group search-field"><label for="historySearch">Search updates</label><input type="search" id="historySearch" placeholder="Search by goal name or notes"></div>
                         <div class="form-group search-field"><label for="historyGoal">Filter by goal</label><select id="historyGoal"><option value="all">All goals</option></select></div>
-                        <div class="form-group"><label for="historySort">Sort by</label><select id="historySort"><option value="newest">Newest date first</option><option value="oldest">Oldest date first</option></select></div>
+                        <div class="form-group"><label for="historySort">Sort by</label><select id="historySort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></div>
                     </div>
                     <div id="entryList" class="card-list"></div>
                     <p id="historyEmpty" class="empty-state panel">No updates yet. Use the form to record your progress.</p>

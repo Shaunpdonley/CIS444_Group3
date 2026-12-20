@@ -1,6 +1,6 @@
 <?php
-require __DIR__ . '/includes/common.php';
-require __DIR__ . '/includes/summary.php';
+require dirname(__DIR__) . '/includes/common.php';
+require dirname(__DIR__) . '/includes/summary.php';
 $current = user();
 ?>
 <!DOCTYPE html>
@@ -26,6 +26,7 @@ $current = user();
             <li><a href="triggers.html">Triggers</a></li>
             <li><a href="progress.html">Progress</a></li>
             <li><a href="resources.html">Resources</a></li>
+            <?php if ($current['role'] === 'admin'): ?><li><a href="admin.php">Admin</a></li><?php endif; ?>
             <li><a href="logout.php">Logout</a></li>
         </ul>
     </nav>
@@ -51,7 +52,7 @@ $current = user();
                     <h2 id="goalFormTitle">Add a Goal</h2>
                     <p>Choose something you can measure.</p>
                 </div>
-                <form id="goalForm">
+                <form method="post" id="goalForm">
                     <input type="hidden" id="goalId" name="goal_id">
                     <div class="form-group">
                         <label for="goalTitle">Goal name</label>
@@ -122,6 +123,7 @@ $current = user();
                             <option value="due">Target date</option>
                             <option value="newest">Newest first</option>
                             <option value="title">Name A–Z</option>
+                            <option value="category">Category</option>
                             <option value="progress">Most progress</option>
                         </select>
                     </div>

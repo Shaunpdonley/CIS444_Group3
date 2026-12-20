@@ -1,0 +1,45 @@
+# Private configuration and credentials
+config.php
+config.local.php
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.secret
+secrets.*
+auth.json
+.my.cnf
+
+# Keep the schema and public resource list, never data exports
+*.sql
+!/database.sql
+!/resources_seed.sql
+*.sql.*
+*.dump
+*.db
+*.sqlite*
+*.csv
+*.tsv
+*.bak
+*.log
+*.zip
+*.tar
+*.tar.gz
+/db/
+/backups/
+/exports/
+/logs/
+/sessions/
+/public/uploads/
+sample_output.txt
+tests_output.txt
+
+# Local tools and operating system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*~
+*.swp

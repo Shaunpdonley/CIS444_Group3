@@ -3,7 +3,15 @@ function db()
 {
     static $conn;
     if ($conn) return $conn;
-    require __DIR__ . '/config.php';
+    // A private local config is optional when environment variables are set.
+    $config = __DIR__ . '/config.php';
+    require (is_file($config) ? $config : __DIR__ . '/config.example.php');
+    if (!isset($dbpass) || $dbpass === '' || $dbpass === false) {
+        throw new RuntimeException('Set RECOVERYTRACK_DB_PASSWORD or configure includes/config.php.');
+    }
+    if (!extension_loaded('mysqli')) {
+        throw new RuntimeException('Enable the PHP mysqli extension.');
+    }
     mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
     $conn = new mysqli($host, $dbuser, $dbpass, $dbname, $port);
     $conn->set_charset('utf8mb4');

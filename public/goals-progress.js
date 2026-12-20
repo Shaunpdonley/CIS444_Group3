@@ -175,6 +175,7 @@ function renderGoals() {
     goals.sort((a, b) => {
         if (sort === "newest") return b.createdAt - a.createdAt;
         if (sort === "title") return a.title.localeCompare(b.title);
+        if (sort === "category") return a.category.localeCompare(b.category) || a.title.localeCompare(b.title);
         if (sort === "progress") return goalTotals(b).percent - goalTotals(a).percent;
         return a.dueDate.localeCompare(b.dueDate);
     });
@@ -295,8 +296,14 @@ function renderProgress() {
 
 function renderHistory() {
     const filter = document.getElementById("historyGoal").value;
+    const search = document.getElementById("historySearch").value.trim().toLowerCase();
     const oldest = document.getElementById("historySort").value === "oldest";
-    const entries = data.entries.filter(entry => filter === "all" || entry.goalId === filter);
+    const goals = new Map(data.goals.map(goal => [goal.id, goal]));
+    const entries = data.entries.filter(entry => {
+        const matchesGoal = filter === "all" || entry.goalId === filter;
+        return matchesGoal && [goals.get(entry.goalId)?.title || "", entry.notes]
+            .some(value => value.toLowerCase().includes(search));
+    });
     entries.sort((a, b) => {
         const difference = a.date.localeCompare(b.date) || a.createdAt - b.createdAt;
         return oldest ? difference : -difference;
@@ -304,7 +311,7 @@ function renderHistory() {
     const list = document.getElementById("entryList");
     list.replaceChildren();
     entries.forEach(entry => {
-        const goal = data.goals.find(item => item.id === entry.goalId);
+        const goal = goals.get(entry.goalId);
         const card = document.getElementById("entryCardTemplate").content.firstElementChild.cloneNode(true);
         card.querySelector(".entry-title").textContent = goalName(goal);
         const date = card.querySelector(".entry-date");
@@ -324,7 +331,7 @@ function renderHistory() {
     document.getElementById("entryCount").textContent = entries.length + " of " + data.entries.length + " updates shown";
     document.getElementById("historyEmpty").hidden = entries.length > 0;
     document.getElementById("historyEmpty").textContent = data.entries.length ?
-        "No updates for this goal yet." : "No updates yet. Use the form to record your progress.";
+        "No matching updates." : "No updates yet. Use the form to record your progress.";
 }
 
 function resetEntryForm() {
@@ -416,6 +423,7 @@ if (document.getElementById("entryForm")) {
     document.getElementById("entryForm").addEventListener("submit", submitEntry);
     document.getElementById("cancelEntryEdit").addEventListener("click", resetEntryForm);
     document.getElementById("entryGoal").addEventListener("change", updateUnitHelp);
+    document.getElementById("historySearch").addEventListener("input", renderHistory);
     document.getElementById("historyGoal").addEventListener("change", renderHistory);
     document.getElementById("historySort").addEventListener("change", renderHistory);
     renderProgress();

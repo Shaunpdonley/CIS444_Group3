@@ -1,21 +1,11 @@
 <?php
-require __DIR__ . '/includes/common.php';
+require dirname(__DIR__) . '/includes/common.php';
 $message = '';
 if (posted()) {
     csrf();
     try {
-        $firstName = text($_POST, 'firstName', 100);
-        $lastName = text($_POST, 'lastName', 100);
-        $email = text($_POST, 'email', 255);
-        $username = text($_POST, 'newUsername', 100);
-        $password = $_POST['newPassword'] ?? '';
-        $confirmPassword = $_POST['confirmPassword'] ?? '';
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) throw new InvalidArgumentException('Please enter a valid email address.');
-        if (!preg_match('/^[A-Za-z0-9_.-]{3,100}$/', $username)) throw new InvalidArgumentException('Use 3 to 100 letters, numbers, dots, underscores, or hyphens for the username.');
-        if (!is_string($password) || strpos($password, "\0") !== false || !preg_match('//u', $password)) throw new InvalidArgumentException('Please enter a valid password.');
-        if (preg_match_all('/./us', $password) < 8) throw new InvalidArgumentException('Use at least 8 characters for your password.');
-        if (strlen($password) > 72) throw new InvalidArgumentException('That password is too long. Please try a shorter one.');
-        if (!is_string($confirmPassword) || $password !== $confirmPassword) throw new InvalidArgumentException('Passwords do not match.');
+        [$firstName, $lastName, $email, $username] = account_details($_POST, 'newUsername');
+        $password = new_account_password($_POST);
         if (one('SELECT user_id FROM users WHERE username = ? OR email = ?', [$username, $email])) throw new InvalidArgumentException('That username or email is already in use.');
         $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
         try { sql('INSERT INTO users (first_name, last_name, email, username, password) VALUES (?, ?, ?, ?, ?)', [$firstName, $lastName, $email, $username, $hashedPassword]); }
